@@ -20,6 +20,9 @@ public static class ApplicationExtensions
         serviceCollection.AddScoped<ILinkService, LinkService>();
         serviceCollection.AddScoped<IAnalyticsService, AnalyticsService>();
 
+        serviceCollection.AddScoped<IUserService, UserService>();
+        serviceCollection.AddScoped<ICurrentUserService, CurrentUserService>();
+
         return serviceCollection;
     }
 

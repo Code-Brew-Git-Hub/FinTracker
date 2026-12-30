@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace FinTracker.Domain.Dtos.Transactions;
+namespace FinTracker.Domain.DTOs.Transactions;
 
 public class BulkUpdateDto
 {

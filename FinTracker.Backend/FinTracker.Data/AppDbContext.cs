@@ -15,6 +15,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<TransactionLinkEntry> TransactionLinkEntries { get; set; }
     public DbSet<ImportPreset> ImportPresets { get; set; }
 
+    public DbSet<User> Users { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         #region Transaction
@@ -39,11 +41,20 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.Entity<Transaction>()
             .Property(t => t.CategoryId)
             .IsRequired();  // NOT NULL
+        modelBuilder.Entity<Transaction>()
+            .Property(t => t.UserId)
+            .IsRequired();
+        modelBuilder.Entity<Transaction>()
+            .HasOne<User>()
+            .WithMany()
+            .HasForeignKey(t => t.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
         //modelBuilder.Entity<Transaction>()
         //    .HasQueryFilter(t => !t.IsDeleted);
         modelBuilder.Entity<Transaction>()
             .Property(t => t.Type)
             .HasConversion<string>();// хранить как строку ("Income" / "Expense")
+
         #endregion
 
         #region Category
@@ -54,8 +65,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             .IsRequired()
             .HasMaxLength(100);  // NOT NULL
         modelBuilder.Entity<Category>()
-            .HasIndex(c => c.Name)
-            .IsUnique();  // UNIQUE
+            .Property(c => c.UserId)
+            .IsRequired();
+        modelBuilder.Entity<Category>()
+            .HasIndex(c => new { c.UserId, c.Name })
+            .IsUnique();
+        modelBuilder.Entity<Category>()
+            .HasOne<User>()
+            .WithMany()
+            .HasForeignKey(c => c.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
         #endregion
 
         #region Scope
@@ -66,8 +85,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             .IsRequired()
             .HasMaxLength(100);  // NOT NULL
         modelBuilder.Entity<Scope>()
-            .HasIndex(s => s.Name)
-            .IsUnique();  // UNIQUE
+            .Property(s => s.UserId)
+            .IsRequired();
+        modelBuilder.Entity<Scope>()
+            .HasIndex(s => new { s.UserId, s.Name })
+            .IsUnique();
+        modelBuilder.Entity<Scope>()
+            .HasOne<User>()
+            .WithMany()
+            .HasForeignKey(s => s.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
         #endregion
 
         #region Tag
@@ -78,8 +105,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             .IsRequired()
             .HasMaxLength(50);  // NOT NULL
         modelBuilder.Entity<Tag>()
-            .HasIndex(t => t.Name)
-            .IsUnique();  // UNIQUE
+            .Property(t => t.UserId)
+            .IsRequired();
+        modelBuilder.Entity<Tag>()
+            .HasIndex(t => new { t.UserId, t.Name })
+            .IsUnique();
+        modelBuilder.Entity<Tag>()
+            .HasOne<User>()
+            .WithMany()
+            .HasForeignKey(t => t.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
         #endregion
 
         #region TransactionTag
@@ -119,6 +154,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             .Property(tl => tl.Type)
             .IsRequired()
             .HasConversion<string>(); // хранить как строку ("Compensation" / "Transfer")
+        modelBuilder.Entity<TransactionLink>()
+            .Property(tl => tl.UserId)
+            .IsRequired();
+        modelBuilder.Entity<TransactionLink>()
+            .HasOne<User>()
+            .WithMany()
+            .HasForeignKey(tl => tl.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
         #endregion
 
         #region TransactionLinkEntries
@@ -152,6 +195,26 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.Entity<ImportPreset>()
             .HasIndex(p => p.Name)
             .IsUnique();
+        #endregion
+
+        #region User
+        modelBuilder.Entity<User>()
+            .HasKey(user => user.UserId);
+        modelBuilder.Entity<User>()
+            .Property(user => user.UserName)
+            .IsRequired();
+        modelBuilder.Entity<User>()
+            .HasIndex(u => u.UserName)
+            .IsUnique();
+        modelBuilder.Entity<User>()
+            .Property(user => user.Email)
+            .IsRequired();
+        modelBuilder.Entity<User>()
+            .HasIndex(u => u.Email)
+            .IsUnique();
+        modelBuilder.Entity<User>()
+            .Property(user => user.PasswordHash)
+            .IsRequired();
         #endregion
 
         base.OnModelCreating(modelBuilder);

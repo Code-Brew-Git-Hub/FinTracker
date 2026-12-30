@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace FinTracker.Domain.Dtos.Categories;
+namespace FinTracker.Domain.DTOs.Categories;
 
 public class CreateCategoryDto
 {

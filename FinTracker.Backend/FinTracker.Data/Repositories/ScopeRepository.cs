@@ -8,32 +8,31 @@ public class ScopeRepository(AppDbContext context) : IScopeRepository
 {
     public async Task AddAsync(Scope entity)
     {
-        context.Scopes.Add(entity);
+        await context.Scopes.AddAsync(entity);
     }
 
-    public async Task DeleteAsync(Guid id)
+    public void Delete(Scope entity)
     {
-        var scope = await GetByIdAsync(id);
-        if (scope != null)
-            context.Scopes
-                .Remove(scope);
+        context.Scopes.Remove(entity);
     }
 
-    public async Task<List<Scope>> GetAllAsync()
+    public async Task<List<Scope>> GetAllAsync(Guid userId)
     {
         return await context.Scopes
+            .Where(s => s.UserId == userId)
             .ToListAsync();
     }
 
-    public async Task<Scope?> GetByIdAsync(Guid id)
-    {
-        return await context.Scopes.FindAsync(id);
-    }
-
-    public async Task<Scope?> GetByNameAsync(string name)
+    public async Task<Scope?> GetByIdAsync(Guid id, Guid userId)
     {
         return await context.Scopes
-            .FirstOrDefaultAsync(sc => sc.Name == name);
+            .FirstOrDefaultAsync(s => s.Id == id && s.UserId == userId);
+    }
+
+    public async Task<Scope?> GetByNameAsync(string name, Guid userId)
+    {
+        return await context.Scopes
+            .FirstOrDefaultAsync(s => s.Name == name && s.UserId == userId);
     }
 
     public async Task SaveChangesAsync()
@@ -41,7 +40,7 @@ public class ScopeRepository(AppDbContext context) : IScopeRepository
         await context.SaveChangesAsync();
     }
 
-    public async Task UpdateAsync(Scope entity)
+    public void Update(Scope entity)
     {
         context.Scopes.Update(entity);
     }

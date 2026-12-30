@@ -1,7 +1,7 @@
 ﻿using FinTracker.Application.Abstractions.Repositories;
 using FinTracker.Application.Abstractions.Services;
-using FinTracker.Domain.Dtos.Transactions;
-using FinTracker.Domain.Dtos.Universal;
+using FinTracker.Domain.DTOs.Transactions;
+using FinTracker.Domain.DTOs.Universal;
 using FinTracker.Domain.Enums;
 using FinTracker.Domain.Models;
 using FinTracker.Domain.Models.ModelsToHelp;
@@ -12,13 +12,13 @@ namespace FinTracker.Application.Services;
 public class TransactionService(ITransactionRepository transactionRepository,
     IMapper mapper) : ITransactionService
 {
-    public async Task BulkUpdateAsync(BulkUpdateDto dto)
+    public async Task BulkUpdateAsync(BulkUpdateDto dto, Guid userId)
     {
-        await transactionRepository.BulkUpdateAsync(dto);
+        await transactionRepository.BulkUpdateAsync(dto, userId);
         await transactionRepository.SaveChangesAsync();
     }
 
-    public async Task<TransactionDto> CreateAsync(CreateTransactionDto dto)
+    public async Task<TransactionDto> CreateAsync(CreateTransactionDto dto, Guid userId)
     {
         var newId = Guid.NewGuid();
         var newTransaction = new Transaction()
@@ -33,6 +33,7 @@ public class TransactionService(ITransactionRepository transactionRepository,
             IsDeleted = false,
             CategoryId = dto.CategoryId,
             ScopeId = dto.ScopeId,
+            UserId = userId,
             TransactionTags = dto.TagIds.Select(tagId => new TransactionTag
             {
                 TransactionId = newId,
@@ -45,22 +46,23 @@ public class TransactionService(ITransactionRepository transactionRepository,
         return mapper.Map<TransactionDto>(newTransaction);
     }
 
-    public async Task DeleteAsync(Guid id)
+    public async Task DeleteAsync(Guid id, Guid userId)
     {
-        await transactionRepository.DeleteAsync(id);
+        var transaction = await transactionRepository.EnsureOwnedAsync(id, userId);
+        transactionRepository.Delete(transaction);
         await transactionRepository.SaveChangesAsync();
     }
 
-    public async Task<TransactionDto> GetByIdAsync(Guid id, bool includeDeleted)
+    public async Task<TransactionDto> GetByIdAsync(Guid id, Guid userId, bool includeDeleted)
     {
-        var transaction = await transactionRepository.EnsureExistsAsync(id, includeDeleted);
+        var transaction = await transactionRepository.EnsureOwnedAsync(id, userId, includeDeleted);
 
         return mapper.Map<TransactionDto>(transaction);
     }
 
-    public async Task<TransactionDto> UpdateAsync(Guid id, UpdateTransactionDto dto)
+    public async Task<TransactionDto> UpdateAsync(Guid id, UpdateTransactionDto dto, Guid userId)
     {
-        var transaction = await transactionRepository.EnsureExistsAsync(id);
+        var transaction = await transactionRepository.EnsureOwnedAsync(id, userId);
 
         if (dto.Amount != null)
         {
@@ -87,7 +89,6 @@ public class TransactionService(ITransactionRepository transactionRepository,
         }
         if (dto.TagIds != null && dto.TagIds.Any())
         {
-            //transaction.TransactionTags.Clear();
             transaction.TransactionTags = dto.TagIds
                 .Select(tagId => new TransactionTag
                 {
@@ -96,16 +97,16 @@ public class TransactionService(ITransactionRepository transactionRepository,
                 }).ToList();
         }
 
-        await transactionRepository.UpdateAsync(transaction);
+        transactionRepository.Update(transaction);
         await transactionRepository.SaveChangesAsync();
 
         return mapper.Map<TransactionDto>(transaction);
     }
 
-    public async Task<PagedResponse<TransactionDto>> GetFilteredAsync(TransactionFilter filter, bool includeDeleted)
+    public async Task<PagedResponse<TransactionDto>> GetFilteredAsync(TransactionFilter filter, Guid userId, bool includeDeleted)
     {
-        var total = await transactionRepository.GetFilteredCountAsync(filter, includeDeleted);
-        var items = await transactionRepository.GetFilteredAsync(filter, includeDeleted);
+        var total = await transactionRepository.GetFilteredCountAsync(filter, userId, includeDeleted);
+        var items = await transactionRepository.GetFilteredAsync(filter, userId, includeDeleted);
 
         return new PagedResponse<TransactionDto>
         {
@@ -116,12 +117,12 @@ public class TransactionService(ITransactionRepository transactionRepository,
         };
     }
 
-    public async Task SoftDeleteAsync(Guid id)
+    public async Task SoftDeleteAsync(Guid id, Guid userId)
     {
-        var transaction = await transactionRepository.EnsureExistsAsync(id);
+        var transaction = await transactionRepository.EnsureOwnedAsync(id, userId);
         transaction.IsDeleted = true;
 
-        await transactionRepository.UpdateAsync(transaction);
+        transactionRepository.Update(transaction);
         await transactionRepository.SaveChangesAsync();
     }
 }

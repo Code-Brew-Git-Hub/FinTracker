@@ -12,6 +12,10 @@ public class Category
     /// Название категории
     /// </summary>
     public string Name { get; set; }
+    /// <summary>
+    /// Id пользователя-владельца
+    /// </summary>
+    public Guid UserId { get; set; }
 
     // Navigation
 

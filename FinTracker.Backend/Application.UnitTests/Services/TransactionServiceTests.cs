@@ -1,6 +1,6 @@
 using FinTracker.Application.Abstractions.Repositories;
 using FinTracker.Application.Services;
-using FinTracker.Domain.Dtos.Transactions;
+using FinTracker.Domain.DTOs.Transactions;
 using FinTracker.Domain.Enums;
 using FinTracker.Domain.Models;
 using FinTracker.Domain.Models.ModelsToHelp;
@@ -33,11 +33,11 @@ public class TransactionServiceTests
             Currency = "RUB",
             DateUtc = DateTime.UtcNow,
             CategoryId = categoryId
-        });
+        }, TestConstants.UserId);
 
         Assert.Equal("Expense", result.Type);
         _repository.Verify(r => r.AddAsync(It.Is<Transaction>(t =>
-            t.Type == TransactionType.Expense && t.Amount == -500)), Times.Once);
+            t.Type == TransactionType.Expense && t.Amount == -500 && t.UserId == TestConstants.UserId)), Times.Once);
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public class TransactionServiceTests
             Currency = "RUB",
             DateUtc = DateTime.UtcNow,
             CategoryId = categoryId
-        });
+        }, TestConstants.UserId);
 
         Assert.Equal("Income", result.Type);
     }
@@ -68,12 +68,13 @@ public class TransactionServiceTests
             Amount = -100,
             CategoryId = Guid.NewGuid(),
             ScopeId = null,
+            UserId = TestConstants.UserId,
             TransactionTags = []
         };
-        _repository.Setup(r => r.GetByIdAsync(id)).ReturnsAsync(transaction);
+        _repository.Setup(r => r.GetByIdAsync(id, TestConstants.UserId, true)).ReturnsAsync(transaction);
 
         var ex = await Assert.ThrowsAsync<ArgumentException>(() =>
-            _sut.UpdateAsync(id, new UpdateTransactionDto { DeleteScope = true }));
+            _sut.UpdateAsync(id, new UpdateTransactionDto { DeleteScope = true }, TestConstants.UserId));
 
         Assert.Contains("doesn't have scope", ex.Message);
     }
@@ -88,13 +89,13 @@ public class TransactionServiceTests
             Amount = -100,
             CategoryId = Guid.NewGuid(),
             IsDeleted = false,
+            UserId = TestConstants.UserId,
             TransactionTags = []
         };
-        _repository.Setup(r => r.GetByIdAsync(id)).ReturnsAsync(transaction);
-        _repository.Setup(r => r.UpdateAsync(transaction)).Returns(Task.CompletedTask);
+        _repository.Setup(r => r.GetByIdAsync(id, TestConstants.UserId, true)).ReturnsAsync(transaction);
         _repository.Setup(r => r.SaveChangesAsync()).Returns(Task.CompletedTask);
 
-        await _sut.SoftDeleteAsync(id);
+        await _sut.SoftDeleteAsync(id, TestConstants.UserId);
 
         Assert.True(transaction.IsDeleted);
     }
@@ -112,14 +113,15 @@ public class TransactionServiceTests
                 Amount = -100,
                 Currency = "RUB",
                 CategoryId = categoryId,
+                UserId = TestConstants.UserId,
                 TransactionTags = []
             }
         };
 
-        _repository.Setup(r => r.GetFilteredCountAsync(filter, false)).ReturnsAsync(1);
-        _repository.Setup(r => r.GetFilteredAsync(filter, false)).ReturnsAsync(transactions);
+        _repository.Setup(r => r.GetFilteredCountAsync(filter, TestConstants.UserId, false)).ReturnsAsync(1);
+        _repository.Setup(r => r.GetFilteredAsync(filter, TestConstants.UserId, false)).ReturnsAsync(transactions);
 
-        var result = await _sut.GetFilteredAsync(filter, includeDeleted: false);
+        var result = await _sut.GetFilteredAsync(filter, TestConstants.UserId, includeDeleted: false);
 
         Assert.Equal(1, result.Total);
         Assert.Single(result.Items);

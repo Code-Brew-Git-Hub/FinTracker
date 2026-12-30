@@ -15,6 +15,10 @@ public class TransactionLink
     /// </summary>
     public TransactionLinkType Type { get; set; }
     /// <summary>
+    /// Id пользователя-владельца
+    /// </summary>
+    public Guid UserId { get; set; }
+    /// <summary>
     /// Коллекция связей с другими транзакциями
     /// </summary>
     public ICollection<TransactionLinkEntry> Entries { get; set; } = [];

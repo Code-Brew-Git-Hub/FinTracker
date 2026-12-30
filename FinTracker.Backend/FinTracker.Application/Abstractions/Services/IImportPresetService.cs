@@ -1,4 +1,4 @@
-using FinTracker.Domain.Dtos.Import;
+using FinTracker.Domain.DTOs.Import;
 
 namespace FinTracker.Application.Abstractions.Services;
 

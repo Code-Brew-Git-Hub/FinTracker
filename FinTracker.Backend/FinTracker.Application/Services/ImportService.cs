@@ -1,7 +1,7 @@
 ﻿using FinTracker.Application.Abstractions.Repositories;
 using FinTracker.Application.Abstractions.Services;
-using FinTracker.Domain.Dtos.Import;
-using FinTracker.Domain.Dtos.Transactions;
+using FinTracker.Domain.DTOs.Import;
+using FinTracker.Domain.DTOs.Transactions;
 using FinTracker.Domain.Enums;
 using FinTracker.Domain.Models;
 using FinTracker.Parser;
@@ -40,17 +40,18 @@ public class ImportService(
         };
     }
 
-    public Task<ImportResultDto> ImportAsync(StreamReader reader, string filename, Guid presetId) =>
-        ImportCoreAsync(reader, filename, presetId, options: null);
+    public Task<ImportResultDto> ImportAsync(StreamReader reader, string filename, Guid presetId, Guid userId) =>
+        ImportCoreAsync(reader, filename, presetId, options: null, userId);
 
-    public Task<ImportResultDto> ImportAsync(StreamReader reader, string filename, CsvParseOptionsDto options) =>
-        ImportCoreAsync(reader, filename, presetId: null, options);
+    public Task<ImportResultDto> ImportAsync(StreamReader reader, string filename, CsvParseOptionsDto options, Guid userId) =>
+        ImportCoreAsync(reader, filename, presetId: null, options, userId);
 
     private async Task<ImportResultDto> ImportCoreAsync(
         StreamReader reader,
         string filename,
         Guid? presetId,
-        CsvParseOptionsDto? options)
+        CsvParseOptionsDto? options,
+        Guid userId)
     {
         CsvParseOptionsDto parseOptionsDto;
         if (presetId.HasValue)
@@ -102,7 +103,7 @@ public class ImportService(
             else
                 categories[categoryName] = 1;
 
-            var category = await ResolveCategoryAsync(categoryName, pendingCategoryNames);
+            var category = await ResolveCategoryAsync(categoryName, pendingCategoryNames, userId);
 
             var newTransaction = new Transaction
             {
@@ -113,6 +114,7 @@ public class ImportService(
                 Description = p.Description,
                 Type = p.Amount < 0 ? TransactionType.Expense : TransactionType.Income,
                 CategoryId = category.Id,
+                UserId = userId,
                 IsDeleted = false
             };
 
@@ -160,47 +162,52 @@ public class ImportService(
         };
     }
 
+    private static string CacheKey(Guid userId, string name) => $"{userId}:{name}";
+
     private async Task<Category> ResolveCategoryAsync(
         string name,
-        HashSet<string> pendingCategoryNames)
+        HashSet<string> pendingCategoryNames,
+        Guid userId)
     {
-        if (memoryCache.TryGetValue(name, out Category? category) && category is not null)
+        var cacheKey = CacheKey(userId, name);
+        if (memoryCache.TryGetValue(cacheKey, out Category? category) && category is not null)
             return category;
 
         pendingCategoryNames.Add(name);
 
         if (pendingCategoryNames.Count >= CategoryResolveBatchSize)
-            await FlushPendingCategoriesAsync(pendingCategoryNames);
+            await FlushPendingCategoriesAsync(pendingCategoryNames, userId);
 
-        if (memoryCache.TryGetValue(name, out category) && category is not null)
+        if (memoryCache.TryGetValue(cacheKey, out category) && category is not null)
             return category;
 
-        await FlushPendingCategoriesAsync(pendingCategoryNames);
+        await FlushPendingCategoriesAsync(pendingCategoryNames, userId);
 
-        if (memoryCache.TryGetValue(name, out category) && category is not null)
+        if (memoryCache.TryGetValue(cacheKey, out category) && category is not null)
             return category;
 
         throw new InvalidOperationException($"Category '{name}' was not resolved after flush.");
     }
 
-    private async Task FlushPendingCategoriesAsync(HashSet<string> pendingCategoryNames)
+    private async Task FlushPendingCategoriesAsync(HashSet<string> pendingCategoryNames, Guid userId)
     {
         if (pendingCategoryNames.Count == 0)
             return;
 
-        var fromDb = await categoryRepository.GetByNamesAsync(pendingCategoryNames);
+        var fromDb = await categoryRepository.GetByNamesAsync(pendingCategoryNames, userId);
         foreach (var existing in fromDb)
-            memoryCache.Set(existing.Name, existing, cacheEntryOptions);
+            memoryCache.Set(CacheKey(userId, existing.Name), existing, cacheEntryOptions);
 
         var hasNew = false;
         foreach (var name in pendingCategoryNames)
         {
-            if (memoryCache.TryGetValue(name, out Category? cached) && cached is not null)
+            var cacheKey = CacheKey(userId, name);
+            if (memoryCache.TryGetValue(cacheKey, out Category? cached) && cached is not null)
                 continue;
 
-            var category = new Category { Id = Guid.NewGuid(), Name = name };
+            var category = new Category { Id = Guid.NewGuid(), Name = name, UserId = userId };
             await categoryRepository.AddAsync(category);
-            memoryCache.Set(name, category, cacheEntryOptions);
+            memoryCache.Set(cacheKey, category, cacheEntryOptions);
             hasNew = true;
         }
 

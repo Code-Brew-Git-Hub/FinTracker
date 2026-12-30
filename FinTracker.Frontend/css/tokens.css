@@ -1,0 +1,139 @@
+/* ==========================================================================
+   FinTracker Design Tokens
+   Извлечено из макета Figma (главная страница, node 4196-2)
+   ========================================================================== */
+
+:root {
+    /* --- Цвета: бренд --- */
+    --color-primary: #2F80ED;
+    --color-primary-hover: #2563C7;
+    --color-primary-shadow: rgba(47, 128, 237, 0.3);
+
+    --color-brand-teal: #7ED1D1;
+    --color-brand-mint: #BFE8E6;
+    --color-brand-blue: #5C8FF7;
+
+    /* --- Цвета: текст --- */
+    --color-text-primary: #214D73;
+    --color-text-secondary: #5A7A9A;
+    --color-text-feature: #284A72;
+    --color-text-nav: #24446B;
+    --color-text-logo: #24446B;
+
+    /* --- Цвета: фон и поверхности --- */
+    --color-bg-start: #F7FAFF;
+    --color-bg-end: #EEF4FF;
+    --color-surface: #FFFFFF;
+    --color-border: #D9E5F5;
+    --color-nav-active-bg: #CFE0FA;
+    --color-nav-active-text: #31547D;
+
+    /* --- Цвета: статусы --- */
+    --color-success: #8CCB8F;
+    --color-tag-bg: #EBF2FF;
+    --color-tag-text: #4A90E2;
+
+    /* --- Типографика --- */
+    --font-family-base: "Roboto Slab", Georgia, "Times New Roman", serif;
+
+    --font-size-xs: 14px;
+    --font-size-sm: 16px;
+    --font-size-md: 20px;
+    --font-size-lg: 22px;
+    --font-size-xl: 23px;
+    --font-size-2xl: 32px;
+    --font-size-hero: 58px;
+
+    --font-weight-regular: 400;
+    --font-weight-bold: 700;
+    --font-weight-black: 900;
+
+    --line-height-tight: 1;
+    --line-height-normal: 1.32;
+    --letter-spacing-hero: 2px;
+    --letter-spacing-body: 1px;
+
+    /* --- Отступы и сетка --- */
+    --space-2xs: 4px;
+    --space-xs: 8px;
+    --space-sm: 12px;
+    --space-md: 16px;
+    --space-lg: 20px;
+    --space-xl: 24px;
+    --space-2xl: 32px;
+    --space-3xl: 58px;
+    --space-4xl: 72px;
+
+    --container-max: 1270px;
+    --container-padding: 0;
+
+    --header-height: 68px;
+    --header-offset-top: 58px;
+    --header-padding-x: 20px;
+    --header-padding-left: 10px;
+
+    --hero-content-width: 470px;
+    --hero-visual-width: 765px;
+    --hero-visual-offset-top: 82px;
+
+    /* --- Скругления --- */
+    --radius-sm: 11px;
+    --radius-md: 12px;
+    --radius-lg: 19px;
+    --radius-xl: 22px;
+    --radius-pill: 9999px;
+    --radius-check: 50%;
+
+    /* --- Тени --- */
+    --shadow-header: 0 4px 24px rgba(36, 68, 107, 0.08);
+    --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-btn-hover: 0 6px 15px var(--color-primary-shadow);
+
+    /* --- Переходы --- */
+    --transition-fast: 0.2s ease;
+
+    /* --- Кнопки --- */
+    --btn-padding-y: 9px;
+    --btn-padding-x: 17px;
+    --btn-padding-bottom: 11px;
+    --btn-font-size: var(--font-size-lg);
+
+    --btn-lg-padding-y: 13px;
+    --btn-lg-padding-x: 21px;
+    --btn-lg-padding-bottom: 15px;
+    --btn-lg-font-size: var(--font-size-xl);
+    --btn-lg-radius: var(--radius-lg);
+
+    /* --- Профиль --- */
+    --profile-size: 42px;
+
+    /* --- Auth / формы --- */
+    --font-family-ui: "Roboto Slab", Georgia, "Times New Roman", serif;
+
+    --color-text-placeholder: #8FA8C4;
+    --color-input-border: #D9E5F5;
+    --color-input-border-focus: #2F80ED;
+    --color-input-bg: #FFFFFF;
+    --color-link: var(--color-primary);
+    --color-checkbox-border: #B8CCE8;
+    --color-error: #E53935;
+
+    --auth-card-width: 658px;
+    --auth-card-padding-y: 44px;
+    --auth-card-padding-x: 52px;
+    --auth-card-radius: 24px;
+    --auth-card-shadow: 0 8px 32px rgba(36, 68, 107, 0.1);
+
+    --auth-title-size: 32px;
+    --auth-label-size: 18px;
+    --auth-input-size: 16px;
+    --auth-footer-size: 16px;
+
+    --input-height: 48px;
+    --input-padding-x: 16px;
+    --input-radius: 11px;
+
+    --auth-field-gap: 20px;
+    --auth-label-gap: 8px;
+    --auth-section-gap: 24px;
+}

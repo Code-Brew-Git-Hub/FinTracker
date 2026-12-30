@@ -1,11 +1,13 @@
 using FinTracker.Application.Abstractions.Services;
-using FinTracker.Domain.Dtos.Import;
-using FinTracker.Domain.Dtos.Universal;
+using FinTracker.Domain.DTOs.Import;
+using FinTracker.Domain.DTOs.Universal;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FinTracker.API.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/import/presets")]
 public class ImportPresetsController(IImportPresetService importPresetService) : ControllerBase
 {

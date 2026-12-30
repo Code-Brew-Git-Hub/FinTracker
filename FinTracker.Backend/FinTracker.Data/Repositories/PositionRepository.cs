@@ -11,16 +11,16 @@ public class PositionRepository(AppDbContext context) : IPositionRepository
         await context.TransactionItems.AddAsync(entity);
     }
 
-    public async Task DeleteAsync(Guid id)
+    public void Delete(Position entity)
     {
-        var item = await GetByIdAsync(id);
-        if (item != null)
-            context.TransactionItems.Remove(item);
+        context.TransactionItems.Remove(entity);
     }
 
-    public async Task<List<Position>> GetAllAsync()
+    public async Task<List<Position>> GetAllAsync(Guid userId)
     {
-        return await context.TransactionItems.ToListAsync();
+        return await context.TransactionItems
+            .Where(ti => ti.Transaction.UserId == userId)
+            .ToListAsync();
     }
 
     public async Task<List<Position>> GetAllByTransactionIdAsync(Guid transactionId)
@@ -31,9 +31,11 @@ public class PositionRepository(AppDbContext context) : IPositionRepository
             .ToListAsync();
     }
 
-    public async Task<Position?> GetByIdAsync(Guid id)
+    public async Task<Position?> GetByIdAsync(Guid id, Guid userId)
     {
-        return await context.TransactionItems.FindAsync(id);
+        return await context.TransactionItems
+            .Where(ti => ti.Id == id && ti.Transaction.UserId == userId)
+            .FirstOrDefaultAsync();
     }
 
     public async Task SaveChangesAsync()
@@ -41,7 +43,7 @@ public class PositionRepository(AppDbContext context) : IPositionRepository
         await context.SaveChangesAsync();
     }
 
-    public async Task UpdateAsync(Position entity)
+    public void Update(Position entity)
     {
         context.TransactionItems.Update(entity);
     }

@@ -33,9 +33,12 @@ namespace FinTracker.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("Name")
+                    b.HasIndex("UserId", "Name")
                         .IsUnique();
 
                     b.ToTable("Categories");
@@ -112,9 +115,12 @@ namespace FinTracker.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("Name")
+                    b.HasIndex("UserId", "Name")
                         .IsUnique();
 
                     b.ToTable("Scopes");
@@ -131,9 +137,12 @@ namespace FinTracker.Data.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("Name")
+                    b.HasIndex("UserId", "Name")
                         .IsUnique();
 
                     b.ToTable("Tags");
@@ -175,11 +184,16 @@ namespace FinTracker.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
 
                     b.HasIndex("ScopeId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("Transactions");
                 });
@@ -194,7 +208,12 @@ namespace FinTracker.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("TransactionLinks");
                 });
@@ -229,6 +248,44 @@ namespace FinTracker.Data.Migrations
                     b.ToTable("TransactionTags");
                 });
 
+            modelBuilder.Entity("FinTracker.Domain.Models.User", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("UserId");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("UserName")
+                        .IsUnique();
+
+                    b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("FinTracker.Domain.Models.Category", b =>
+                {
+                    b.HasOne("FinTracker.Domain.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("FinTracker.Domain.Models.Position", b =>
                 {
                     b.HasOne("FinTracker.Domain.Models.Category", "Category")
@@ -247,6 +304,24 @@ namespace FinTracker.Data.Migrations
                     b.Navigation("Transaction");
                 });
 
+            modelBuilder.Entity("FinTracker.Domain.Models.Scope", b =>
+                {
+                    b.HasOne("FinTracker.Domain.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FinTracker.Domain.Models.Tag", b =>
+                {
+                    b.HasOne("FinTracker.Domain.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("FinTracker.Domain.Models.Transaction", b =>
                 {
                     b.HasOne("FinTracker.Domain.Models.Category", "Category")
@@ -259,9 +334,24 @@ namespace FinTracker.Data.Migrations
                         .WithMany("Transactions")
                         .HasForeignKey("ScopeId");
 
+                    b.HasOne("FinTracker.Domain.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Category");
 
                     b.Navigation("Scope");
+                });
+
+            modelBuilder.Entity("FinTracker.Domain.Models.TransactionLink", b =>
+                {
+                    b.HasOne("FinTracker.Domain.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("FinTracker.Domain.Models.TransactionLinkEntry", b =>

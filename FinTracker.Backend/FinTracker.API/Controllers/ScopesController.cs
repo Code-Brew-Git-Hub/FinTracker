@@ -1,19 +1,24 @@
 ﻿using FinTracker.Application.Abstractions.Services;
+using FinTracker.Domain.DTOs.Scopes;
+using FinTracker.Domain.DTOs.Transactions;
+using FinTracker.Domain.DTOs.Universal;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using FinTracker.Domain.Dtos.Universal;
-using FinTracker.Domain.Dtos.Scopes;
-using FinTracker.Domain.Dtos.Transactions;
 
 namespace FinTracker.API.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("/api/scopes")]
-public class ScopesController(IScopeService scopeService) : ControllerBase
+public class ScopesController(
+    IScopeService scopeService,
+    ICurrentUserService currentUserService) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<ApiResponse<ScopeDto[]>>> GetAll()
     {
-        var scopes = await scopeService.GetAllAsync();
+        var userId = currentUserService.GetUserId();
+        var scopes = await scopeService.GetAllAsync(userId);
 
         return Ok(ApiResponse.Ok(scopes));
     }
@@ -21,7 +26,8 @@ public class ScopesController(IScopeService scopeService) : ControllerBase
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<ApiResponse<ScopeDto>>> GetById([FromRoute] Guid id)
     {
-        var scope = await scopeService.GetByIdAsync(id);
+        var userId = currentUserService.GetUserId();
+        var scope = await scopeService.GetByIdAsync(id, userId);
 
         return Ok(ApiResponse.Ok(scope));
     }
@@ -29,7 +35,8 @@ public class ScopesController(IScopeService scopeService) : ControllerBase
     [HttpPost]
     public async Task<ActionResult<ApiResponse<ScopeDto>>> Create([FromBody] CreateScopeDto dto)
     {
-        var createdScope = await scopeService.CreateAsync(dto.Name);
+        var userId = currentUserService.GetUserId();
+        var createdScope = await scopeService.CreateAsync(dto.Name, userId);
 
         return Ok(ApiResponse.Ok(createdScope));
     }
@@ -37,7 +44,8 @@ public class ScopesController(IScopeService scopeService) : ControllerBase
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<ApiResponse<ScopeDto>>> Update([FromRoute] Guid id, [FromBody] UpdateScopeDto dto)
     {
-        var updatedScope = await scopeService.UpdateAsync(id, dto.Name);
+        var userId = currentUserService.GetUserId();
+        var updatedScope = await scopeService.UpdateAsync(id, dto.Name, userId);
 
         return Ok(ApiResponse.Ok(updatedScope));
     }
@@ -45,7 +53,8 @@ public class ScopesController(IScopeService scopeService) : ControllerBase
     [HttpDelete("{id:guid}")]
     public async Task<ActionResult> Delete([FromRoute] Guid id)
     {
-        await scopeService.DeleteAsync(id);
+        var userId = currentUserService.GetUserId();
+        await scopeService.DeleteAsync(id, userId);
 
         return NoContent();
     }
@@ -53,7 +62,8 @@ public class ScopesController(IScopeService scopeService) : ControllerBase
     [HttpGet("{scopeId:guid}/transactions")]
     public async Task<ActionResult<ApiResponse<TransactionDto[]>>> GetTransactions(Guid scopeId)
     {
-        var transactions = await scopeService.GetTransactionsAsync(scopeId);
+        var userId = currentUserService.GetUserId();
+        var transactions = await scopeService.GetTransactionsAsync(scopeId, userId);
 
         return Ok(ApiResponse.Ok(transactions));
     }

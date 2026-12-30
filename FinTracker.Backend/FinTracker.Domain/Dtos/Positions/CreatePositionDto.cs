@@ -1,4 +1,4 @@
-﻿namespace FinTracker.Domain.Dtos.Positions;
+﻿namespace FinTracker.Domain.DTOs.Positions;
 
 public class CreatePositionDto
 {

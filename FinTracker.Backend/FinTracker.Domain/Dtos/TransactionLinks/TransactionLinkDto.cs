@@ -1,6 +1,6 @@
-﻿using FinTracker.Domain.Dtos.Transactions;
+﻿using FinTracker.Domain.DTOs.Transactions;
 
-namespace FinTracker.Domain.Dtos.TransactionLinks;
+namespace FinTracker.Domain.DTOs.TransactionLinks;
 
 public class TransactionLinkDto
 {

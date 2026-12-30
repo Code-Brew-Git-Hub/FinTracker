@@ -1,19 +1,19 @@
 ﻿using System.Globalization;
 using FinTracker.Application.Abstractions.Repositories;
 using FinTracker.Application.Abstractions.Services;
-using FinTracker.Domain.Dtos.Analytics;
-using FinTracker.Domain.Dtos.Categories;
-using FinTracker.Domain.Dtos.Scopes;
-using FinTracker.Domain.Dtos.Tags;
+using FinTracker.Domain.DTOs.Analytics;
+using FinTracker.Domain.DTOs.Categories;
+using FinTracker.Domain.DTOs.Scopes;
+using FinTracker.Domain.DTOs.Tags;
 using FinTracker.Domain.Enums;
 
 namespace FinTracker.Application.Services;
 
 public class AnalyticsService(IAnalyticsRepository analyticsRepository) : IAnalyticsService
 {
-    public async Task<List<CategoryStatDto>> GetByCategoryAsync(AnalyticsFilterDto filter)
+    public async Task<List<CategoryStatDto>> GetByCategoryAsync(AnalyticsFilterDto filter, Guid userId)
     {
-        var transactions = await analyticsRepository.GetFilteredAsync(filter);
+        var transactions = await analyticsRepository.GetFilteredAsync(filter, userId);
 
         var totalExpense = transactions
             .Where(t => t.Type == TransactionType.Expense)
@@ -26,20 +26,17 @@ public class AnalyticsService(IAnalyticsRepository analyticsRepository) : IAnaly
                 Category = new CategoryDto() { Id = g.Key.Id, Name = g.Key.Name },
                 Total = g.Sum(t => Math.Abs(t.Amount)),
                 Count = g.Count(),
-                // Процент считается только если есть расходы, чтобы избежать деления на ноль
                 Percent = totalExpense > 0
-                    // Сумма расходов по категории / общая сумма расходов * 100, округляем до 2 знаков
                     ? Math.Round(g.Sum(t => Math.Abs(t.Amount)) / totalExpense * 100, 2)
-                    // Сумма расходов по категории / общая сумма расходов * 100, округляем до 2 знаков
                     : 0
             })
             .OrderByDescending(x => x.Total)
             .ToList();
     }
 
-    public async Task<List<TagStatDto>> GetByTagAsync(AnalyticsFilterDto filter)
+    public async Task<List<TagStatDto>> GetByTagAsync(AnalyticsFilterDto filter, Guid userId)
     {
-        var transactions = await analyticsRepository.GetFilteredAsync(filter);
+        var transactions = await analyticsRepository.GetFilteredAsync(filter, userId);
 
         return transactions
             .Where(t => t.TransactionTags.Any())
@@ -55,9 +52,9 @@ public class AnalyticsService(IAnalyticsRepository analyticsRepository) : IAnaly
             .ToList();
     }
 
-    public async Task<IEnumerable<ScopeStatDto>> GetByScopeAsync(AnalyticsFilterDto filter)
+    public async Task<IEnumerable<ScopeStatDto>> GetByScopeAsync(AnalyticsFilterDto filter, Guid userId)
     {
-        var transactions = await analyticsRepository.GetFilteredAsync(filter);
+        var transactions = await analyticsRepository.GetFilteredAsync(filter, userId);
 
         return transactions
             .Where(t => t.ScopeId != null)
@@ -72,9 +69,9 @@ public class AnalyticsService(IAnalyticsRepository analyticsRepository) : IAnaly
             .ToList();
     }
 
-    public async Task<List<TimeStatDto>> GetByTimeAsync(AnalyticsFilterDto filter, TimeGrouping grouping)
+    public async Task<List<TimeStatDto>> GetByTimeAsync(AnalyticsFilterDto filter, TimeGrouping grouping, Guid userId)
     {
-        var transactions = await analyticsRepository.GetFilteredAsync(filter);
+        var transactions = await analyticsRepository.GetFilteredAsync(filter, userId);
 
         return transactions
             .GroupBy(t => grouping switch
@@ -96,9 +93,9 @@ public class AnalyticsService(IAnalyticsRepository analyticsRepository) : IAnaly
             .ToList();
     }
 
-    public async Task<AnalyticsSummaryDto> GetSummaryAsync(AnalyticsFilterDto filter)
+    public async Task<AnalyticsSummaryDto> GetSummaryAsync(AnalyticsFilterDto filter, Guid userId)
     {
-        var transactions = await analyticsRepository.GetFilteredAsync(filter);
+        var transactions = await analyticsRepository.GetFilteredAsync(filter, userId);
 
         var income = transactions
             .Where(t => t.Type == TransactionType.Income)

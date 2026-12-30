@@ -1,4 +1,4 @@
-﻿namespace FinTracker.Domain.Dtos.Transactions;
+﻿namespace FinTracker.Domain.DTOs.Transactions;
 
 public class CategoryImportStatDto
 {

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinTracker — Регистрация</title>
+    <link rel="stylesheet" href="../css/auth.css">
+</head>
+<body class="page-auth">
+
+<header class="site-header">
+    <div class="container site-header__inner">
+
+        <a href="../index.html" class="site-logo">
+            <img
+                src="../img/fintracker_logo_header.png"
+                class="site-logo__img"
+                alt=""
+                width="42"
+                height="42"
+            >
+            <span class="site-logo__text">FinTracker</span>
+        </a>
+
+        <div class="site-header__actions">
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a class="site-nav__link" href="transactions.html">Транзакции</a>
+                <a class="site-nav__link" href="analytics.html">Аналитика</a>
+                <a class="site-nav__link" href="about.html">О нас</a>
+            </nav>
+
+            <a href="login.html" class="profile-btn" aria-label="Войти">
+                <svg width="51" height="51" viewBox="0 0 51 51" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M17.7854 16.8926C17.6828 14.7572 18.4298 12.6681 19.8631 11.082C21.2964 9.49581 23.2994 8.54169 25.4342 8.42821C27.569 8.54169 29.572 9.49581 31.0053 11.082C32.4386 12.6681 33.1856 14.7572 33.0829 16.8926C33.1821 19.0252 32.4334 21.1105 31.0003 22.693C29.5672 24.2755 27.5662 25.2267 25.4342 25.3388C23.3022 25.2267 21.3012 24.2755 19.8681 22.693C18.435 21.1105 17.6863 19.0252 17.7854 16.8926ZM50.8817 25.4476C50.8894 30.4993 49.3803 35.437 46.5498 39.6213C46.4757 39.7492 46.3908 39.8704 46.2961 39.9838C43.9575 43.3512 40.8386 46.1025 37.2057 48.0026C33.5728 49.9027 29.534 50.8951 25.4342 50.8951C21.3344 50.8951 17.2956 49.9027 13.6627 48.0026C10.0298 46.1025 6.91087 43.3512 4.57232 39.9838C4.47757 39.8704 4.39268 39.7492 4.31857 39.6213C2.1028 36.3209 0.691289 32.5471 0.197243 28.6026C-0.296804 24.6582 0.140365 20.6529 1.47369 16.9079C2.80701 13.1629 4.99938 9.78244 7.87497 7.03768C10.7506 4.29292 14.2293 2.26022 18.0323 1.1026C21.8353 -0.0550217 25.8566 -0.305346 29.7738 0.371703C33.691 1.04875 37.395 2.63433 40.5888 5.00128C43.7826 7.36823 46.3773 10.4507 48.1648 14.0014C49.9522 17.5521 50.8828 21.4723 50.8817 25.4476ZM2.70545 25.4476C2.69864 29.3092 3.67813 33.1087 5.55107 36.4857C9.4842 31.3201 17.0242 28.0938 25.4342 28.0938C33.8442 28.0938 41.3842 31.3201 45.3173 36.4857C47.0016 33.4511 47.9688 30.0711 48.1446 26.6049C48.3205 23.1387 47.7004 19.6782 46.3319 16.4887C44.9633 13.2992 42.8827 10.4654 40.2495 8.20446C37.6162 5.94353 34.5003 4.31551 31.1405 3.44519C27.7807 2.57487 24.2662 2.48536 20.8665 3.18352C17.4667 3.88167 14.272 5.34896 11.5271 7.47291C8.78215 9.59686 6.55997 12.3211 5.03085 15.4368C3.50173 18.5525 2.70628 21.9769 2.70545 25.4476Z" fill="#355273"/>
+                </svg>
+            </a>
+
+            <button type="button" class="btn open-upload">Загрузить</button>
+        </div>
+
+    </div>
+</header>
+
+<main class="auth-page">
+    <section class="auth-card" aria-labelledby="register-title">
+        <h1 class="auth-card__title" id="register-title">Регистрация</h1>
+
+        <form class="auth-form" id="registerForm" novalidate>
+            <div class="auth-form__field">
+                <label class="auth-form__label" for="name">Имя</label>
+                <input
+                    class="auth-form__input"
+                    type="text"
+                    id="name"
+                    name="name"
+                    placeholder="Введите ваше имя"
+                    autocomplete="name"
+                    required
+                >
+                <span class="auth-form__error" id="nameError" role="alert"></span>
+            </div>
+
+            <div class="auth-form__field">
+                <label class="auth-form__label" for="email">Email</label>
+                <input
+                    class="auth-form__input"
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Введите ваш email"
+                    autocomplete="email"
+                    required
+                >
+                <span class="auth-form__error" id="emailError" role="alert"></span>
+            </div>
+
+            <div class="auth-form__field">
+                <label class="auth-form__label" for="password">Пароль</label>
+                <div class="auth-form__input-wrap">
+                    <input
+                        class="auth-form__input auth-form__input--password"
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Придумайте пароль"
+                        autocomplete="new-password"
+                        required
+                    >
+                    <button
+                        type="button"
+                        class="auth-form__toggle-password"
+                        aria-label="Показать пароль"
+                        data-target="password"
+                    >
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" stroke="currentColor" stroke-width="2"/>
+                            <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                    </button>
+                </div>
+                <span class="auth-form__error" id="passwordError" role="alert"></span>
+            </div>
+
+            <div class="auth-form__field">
+                <label class="auth-form__label" for="passwordConfirm">Повторите пароль</label>
+                <div class="auth-form__input-wrap">
+                    <input
+                        class="auth-form__input auth-form__input--password"
+                        type="password"
+                        id="passwordConfirm"
+                        name="passwordConfirm"
+                        placeholder="Повторите пароль"
+                        autocomplete="new-password"
+                        required
+                    >
+                    <button
+                        type="button"
+                        class="auth-form__toggle-password"
+                        aria-label="Показать пароль"
+                        data-target="passwordConfirm"
+                    >
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" stroke="currentColor" stroke-width="2"/>
+                            <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                    </button>
+                </div>
+                <span class="auth-form__error" id="passwordConfirmError" role="alert"></span>
+            </div>
+
+            <div class="auth-form__agreement">
+                <input
+                    class="auth-form__checkbox"
+                    type="checkbox"
+                    id="terms"
+                    name="terms"
+                    required
+                >
+                <label class="auth-form__agreement-text" for="terms">
+                    Я согласен с
+                    <a class="auth-form__link" href="#">Условиями использования</a>
+                    и
+                    <a class="auth-form__link" href="#">Политикой конфиденциальности</a>
+                </label>
+            </div>
+            <span class="auth-form__error" id="termsError" role="alert"></span>
+
+            <button type="submit" class="btn auth-form__submit">Создать аккаунт</button>
+        </form>
+
+        <p class="auth-card__footer">
+            Уже есть аккаунт?
+            <a class="auth-form__link" href="login.html">Войти</a>
+        </p>
+    </section>
+</main>
+
+<script src="../js/auth.js"></script>
+<script src="../js/script.js"></script>
+</body>
+</html>

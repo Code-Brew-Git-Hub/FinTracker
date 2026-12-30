@@ -1,5 +1,5 @@
 ﻿using FinTracker.Application.Abstractions.Repositories;
-using FinTracker.Domain.Dtos.Transactions;
+using FinTracker.Domain.DTOs.Transactions;
 using FinTracker.Domain.Models;
 using FinTracker.Domain.Models.ModelsToHelp;
 using Microsoft.EntityFrameworkCore;
@@ -10,18 +10,17 @@ public class TransactionRepository(AppDbContext context) : ITransactionRepositor
 {
     public async Task AddAsync(Transaction entity)
     {
-        await context.Transactions
-            .AddAsync(entity);
+        await context.Transactions.AddAsync(entity);
     }
 
-    public async Task BulkUpdateAsync(BulkUpdateDto dto)
+    public async Task BulkUpdateAsync(BulkUpdateDto dto, Guid userId)
     {
         var ids = dto.TransactionIds;
 
         var transactions = await context.Transactions
-        .Include(t => t.TransactionTags)
-        .Where(t => ids.Contains(t.Id))
-        .ToListAsync();
+            .Include(t => t.TransactionTags)
+            .Where(t => t.UserId == userId && ids.Contains(t.Id))
+            .ToListAsync();
 
         foreach (var transaction in transactions)
         {
@@ -70,49 +69,47 @@ public class TransactionRepository(AppDbContext context) : ITransactionRepositor
         }
     }
 
-    public async Task DeleteAsync(Guid id)
+    public void Delete(Transaction entity)
     {
-        var transaction = await GetByIdAsync(id);
-        if (transaction != null)
-            context.Transactions
-                .Remove(transaction);
+        context.Transactions.Remove(entity);
     }
 
-    public async Task<List<Transaction>> GetAllAsync()
+    public async Task<List<Transaction>> GetAllAsync(Guid userId)
     {
         return await context.Transactions
+            .Where(t => t.UserId == userId)
             .ToListAsync();
     }
 
-    public async Task<Transaction?> GetByIdAsync(Guid id, bool includeDeleted)
+    public async Task<Transaction?> GetByIdAsync(Guid id, Guid userId, bool includeDeleted)
     {
         var transaction = await context.Transactions
-            .FindAsync(id);
+            .FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId);
         if (transaction == null)
             return null;
         return (includeDeleted || !transaction.IsDeleted) ? transaction : null;
     }
 
-    public async Task<Transaction?> GetByIdAsync(Guid id)
+    public async Task<Transaction?> GetByIdAsync(Guid id, Guid userId)
     {
-        return await GetByIdAsync(id, true);
+        return await GetByIdAsync(id, userId, true);
     }
 
-    public async Task<List<Transaction>> GetByScopeIdAsync(Guid scopeId)
+    public async Task<List<Transaction>> GetByScopeIdAsync(Guid scopeId, Guid userId)
     {
         return await context.Transactions
-            .Where(t => t.ScopeId == scopeId)
+            .Where(t => t.ScopeId == scopeId && t.UserId == userId)
             .ToListAsync();
     }
 
-    public async Task<int> GetFilteredCountAsync(TransactionFilter filter, bool includeDeleted)
+    public async Task<int> GetFilteredCountAsync(TransactionFilter filter, Guid userId, bool includeDeleted)
     {
-        return await ApplyFilter(filter, includeDeleted).CountAsync();
+        return await ApplyFilter(filter, userId, includeDeleted).CountAsync();
     }
 
-    public async Task<List<Transaction>> GetFilteredAsync(TransactionFilter filter, bool includeDeleted)
+    public async Task<List<Transaction>> GetFilteredAsync(TransactionFilter filter, Guid userId, bool includeDeleted)
     {
-        return await ApplyFilter(filter, includeDeleted)
+        return await ApplyFilter(filter, userId, includeDeleted)
             .Include(t => t.Category)
             .Include(t => t.Scope)
             .Include(t => t.TransactionTags)
@@ -134,15 +131,16 @@ public class TransactionRepository(AppDbContext context) : ITransactionRepositor
         context.ChangeTracker.Clear();
     }
 
-    public async Task UpdateAsync(Transaction transaction)
+    public void Update(Transaction transaction)
     {
-        context.Transactions
-            .Update(transaction);
+        context.Transactions.Update(transaction);
     }
 
-    private IQueryable<Transaction> ApplyFilter(TransactionFilter filter, bool includeDeleted)
+    private IQueryable<Transaction> ApplyFilter(TransactionFilter filter, Guid userId, bool includeDeleted)
     {
-        var query = context.Transactions.AsQueryable();
+        var query = context.Transactions
+            .Where(t => t.UserId == userId)
+            .AsQueryable();
 
         if (filter.DateFrom != null)
             query = query.Where(t => t.DateUtc >= filter.DateFrom);

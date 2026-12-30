@@ -1,6 +1,6 @@
-﻿using FinTracker.Domain.Dtos.Tags;
+﻿using FinTracker.Domain.DTOs.Tags;
 
-namespace FinTracker.Domain.Dtos.Analytics;
+namespace FinTracker.Domain.DTOs.Analytics;
 
 public class TagStatDto
 {
