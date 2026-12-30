@@ -1,8 +1,8 @@
-﻿namespace FinTracker.Domain.Dtos.Universal;
+﻿namespace FinTracker.Domain.DTOs.Universal;
 
 public class ApiResponse<T>
 {
-    public T Data { get; set; }
+    public T? Data { get; set; }
     public bool Success { get; set; } = true;
     public string? Error { get; set; }
 

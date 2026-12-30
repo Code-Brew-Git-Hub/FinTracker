@@ -1,5 +1,5 @@
 ﻿
-namespace FinTracker.Domain.Dtos.Tags;
+namespace FinTracker.Domain.DTOs.Tags;
 
 public class TagDto
 {

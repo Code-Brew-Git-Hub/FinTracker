@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace FinTracker.Domain.Dtos.Scopes;
+namespace FinTracker.Domain.DTOs.Scopes;
 
 public class CreateScopeDto
 {

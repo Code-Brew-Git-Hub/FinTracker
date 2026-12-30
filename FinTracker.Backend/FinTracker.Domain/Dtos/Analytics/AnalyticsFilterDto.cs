@@ -1,6 +1,6 @@
 ﻿using FinTracker.Domain.Enums;
 
-namespace FinTracker.Domain.Dtos.Analytics;
+namespace FinTracker.Domain.DTOs.Analytics;
 
 public class AnalyticsFilterDto
 {

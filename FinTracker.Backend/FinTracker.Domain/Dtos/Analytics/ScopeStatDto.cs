@@ -1,6 +1,6 @@
-﻿using FinTracker.Domain.Dtos.Scopes;
+﻿using FinTracker.Domain.DTOs.Scopes;
 
-namespace FinTracker.Domain.Dtos.Analytics;
+namespace FinTracker.Domain.DTOs.Analytics;
 
 public class ScopeStatDto
 {

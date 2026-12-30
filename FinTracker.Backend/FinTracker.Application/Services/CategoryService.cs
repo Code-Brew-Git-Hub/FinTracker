@@ -1,6 +1,6 @@
 ﻿using FinTracker.Application.Abstractions.Repositories;
 using FinTracker.Application.Abstractions.Services;
-using FinTracker.Domain.Dtos.Categories;
+using FinTracker.Domain.DTOs.Categories;
 using FinTracker.Domain.Models;
 using MapsterMapper;
 using Microsoft.Extensions.Caching.Memory;
@@ -12,12 +12,15 @@ public class CategoryService(
     IMemoryCache memoryCache,
     IMapper mapper) : ICategoryService
 {
-    public async Task<CategoryDto> CreateAsync(string name)
+    private static string CacheKey(Guid userId, string name) => $"{userId}:{name}";
+
+    public async Task<CategoryDto> CreateAsync(string name, Guid userId)
     {
         var newCategory = new Category()
         {
             Id = Guid.NewGuid(),
-            Name = name
+            Name = name,
+            UserId = userId
         };
 
         await categoryRepository.AddAsync(newCategory);
@@ -26,41 +29,42 @@ public class CategoryService(
         return mapper.Map<CategoryDto>(newCategory);
     }
 
-    public async Task DeleteAsync(Guid id)
+    public async Task DeleteAsync(Guid id, Guid userId)
     {
-        var category = await categoryRepository.GetByIdAsync(id);
+        var category = await categoryRepository.GetByIdAsync(id, userId);
 
         if (category != null)
-            memoryCache.Remove(category.Name);
-
-        await categoryRepository.DeleteAsync(id);
+        {
+            memoryCache.Remove(CacheKey(userId, category.Name));
+            categoryRepository.Delete(category);
+        }
         await categoryRepository.SaveChangesAsync();
     }
 
-    public async Task<List<CategoryDto>> GetAllAsync()
+    public async Task<List<CategoryDto>> GetAllAsync(Guid userId)
     {
-        var categories = await categoryRepository.GetAllAsync();
+        var categories = await categoryRepository.GetAllAsync(userId);
         return mapper.Map<List<CategoryDto>>(categories);
     }
 
-    public async Task<CategoryDto> GetByIdAsync(Guid id)
+    public async Task<CategoryDto> GetByIdAsync(Guid id, Guid userId)
     {
-        var category = await categoryRepository.EnsureExistsAsync(id);
+        var category = await categoryRepository.EnsureOwnedAsync(id, userId);
         return mapper.Map<CategoryDto>(category);
     }
 
-    public async Task<CategoryDto> UpdateAsync(Guid id, string name)
+    public async Task<CategoryDto> UpdateAsync(Guid id, string name, Guid userId)
     {
-        var oldCategory = await categoryRepository.EnsureExistsAsync(id);
+        var oldCategory = await categoryRepository.EnsureOwnedAsync(id, userId);
 
         var oldName = oldCategory.Name;
 
         oldCategory.Name = name;
-        await categoryRepository.UpdateAsync(oldCategory);
+        categoryRepository.Update(oldCategory);
         await categoryRepository.SaveChangesAsync();
 
-        memoryCache.Remove(oldName);
-        memoryCache.Remove(name);
+        memoryCache.Remove(CacheKey(userId, oldName));
+        memoryCache.Remove(CacheKey(userId, name));
 
         return mapper.Map<CategoryDto>(oldCategory);
     }

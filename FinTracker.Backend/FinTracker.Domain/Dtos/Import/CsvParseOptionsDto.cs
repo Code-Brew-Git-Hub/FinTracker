@@ -1,4 +1,4 @@
-namespace FinTracker.Domain.Dtos.Import;
+namespace FinTracker.Domain.DTOs.Import;
 
 public class CsvParseOptionsDto
 {

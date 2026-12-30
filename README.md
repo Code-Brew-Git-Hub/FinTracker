@@ -1,132 +1,45 @@
 # FinTracker
 
-**FinTracker** — программа для учёта и анализа личных финансов. Вы загружаете выписки, просматриваете транзакции и смотрите аналитику по категориям, тегам и периодам.
+**[Download v2.0.0](https://github.com/Code-Brew-Git-Hub/FinTracker/releases/tag/v2.0.0)** · [Русский](README.ru.md) · [Release history](https://github.com/Code-Brew-Git-Hub/FinTracker/releases)
 
-> **Важно:** FinTracker работает **только на вашем компьютере**. Данные хранятся у вас, в отдельной базе на вашем ПК. Для входа в программу пароль не нужен — не открывайте её в интернет без защиты.
+Import a bank statement, organize transactions with categories and tags, and compare spending across time periods. FinTracker runs locally and stores your records in PostgreSQL.
 
----
+Code&Brew built FinTracker for SKB Kontur as part of the Project Practicum at Ural Federal University. The team continued the project during a summer internship, adding account registration and sign-in to the API.
 
-## Быстрый старт (Windows, 3 шага)
+![FinTracker home page](docs/home.png)
 
-### Шаг 1. Установите Docker Desktop
+## Run on Windows
 
-1. Скачайте: [Docker Desktop для Windows](https://www.docker.com/products/docker-desktop/)
-2. Установите и перезагрузите компьютер, если программа попросит.
-3. Запустите Docker Desktop и дождитесь статуса **Engine running** (внизу окна).
+1. Start Docker Desktop on Windows.
+2. Download the [v2.0.0 ZIP](https://github.com/Code-Brew-Git-Hub/FinTracker/archive/refs/tags/v2.0.0.zip) and extract it.
+3. Run **start.bat** and open [localhost:8080](http://localhost:8080). Use **stop.bat** to shut down the app.
 
-### Шаг 2. Скачайте FinTracker
+4. Open the profile icon, select **Зарегистрироваться**, create an account and sign in. The interface is in Russian. Try a sample statement first.
 
-Самый простой способ — **архив релиза** (не нужен Git):
+> Use a separate directory for v2. First launch creates a local JWT key and a new PostgreSQL volume. Keep your 1.x database and .env file. There is no automatic data migration.
 
-1. Откройте [страницу релизов](https://github.com/Code-Brew-Git-Hub/FinTracker/releases).
-2. Выберите последнюю версию (например **v0.0.3**).
-3. В разделе **Assets** скачайте **Source code (zip)**.
-4. Распакуйте архив в `C:\FinTracker-0.0.3` (номер версии — как в скачанном релизе).
+## Project history
 
-### Шаг 3. Запустите
+| Stage | What changed |
+| --- | --- |
+| [v1.0.0](https://github.com/Code-Brew-Git-Hub/FinTracker/releases/tag/v1.0.0) | Project Practicum release for tracking and analyzing personal expenses. |
+| [v1.1.0](https://github.com/Code-Brew-Git-Hub/FinTracker/releases/tag/v1.1.0) | Updated the backend and added service tests. |
+| v2.0.0 | Summer internship. Added registration, sign-in, sign-out and authenticated access to transactions. |
 
-1. Откройте папку с FinTracker.
-2. Дважды щёлкните **`start.bat`**.
+## Explore the code
 
-Скрипт сам создаст файл настроек `.env`, запустит программу и откроет сайт в браузере:
+- [ASP.NET Core backend](FinTracker.Backend) — transaction processing, statement import and analytics.
+- [Web client](FinTracker.Frontend) — HTML, CSS and JavaScript.
+- [Docker Compose](docker) — application services and PostgreSQL.
+- [Requirements and analysis](docs/analitics) — project documents in Russian.
 
-**http://localhost:8080**
+## Team
 
-Первый запуск может занять **5–15 минут** — это нормально.
-
----
-
-## Каждый день: запуск и остановка
-
-| Действие | Что делать |
-|----------|------------|
-| **Запустить** | Docker Desktop должен быть включён → двойной щелчок **`start.bat`** |
-| **Остановить** | Двойной щелчок **`stop.bat`** |
-| **Снова открыть сайт** | http://localhost:8080 |
-
-Данные (транзакции, категории) **не удаляются** при остановке.
-
----
-
-## Обновление на новую версию
-
-1. Скачайте новый релиз с [GitHub Releases](https://github.com/Code-Brew-Git-Hub/FinTracker/releases).
-2. Распакуйте в новую папку (или замените файлы, **кроме** `.env` — там ваши настройки).
-3. В файле `.env` укажите версию, например: `FINTRACKER_VERSION=v0.0.3`
-4. Запустите **`start.bat`**.
-
-Подробнее: [docs/releases.md](docs/releases.md)
-
----
-
-## Если что-то пошло не так
-
-| Проблема | Решение |
-|----------|---------|
-| **`start.bat` сразу закрывается или пишет ошибку** | Убедитесь, что Docker Desktop запущен. Запустите **`start.bat`** ещё раз и прочитайте текст в окне. |
-| **`unauthorized` при скачивании образов** | Запустите в PowerShell: `.\scripts\start.ps1 -Build` (сборка на вашем ПК, без скачивания с GitHub). |
-| **Сайт не открывается** | Подождите 1–2 минуты после запуска. Проверьте http://localhost:8080 вручную. |
-| **Порт 8080 занят** | Откройте `.env`, измените `FRONTEND_PORT=8081`, сохраните, запустите **`start.bat`** снова. Открывайте http://localhost:8081 |
-| **Нужно всё сбросить и начать заново** | См. раздел «Полный сброс» в [docs/docker-for-beginners.md](docs/docker-for-beginners.md) |
-
-Пошаговая инструкция с картинками действий: **[docs/docker-for-beginners.md](docs/docker-for-beginners.md)**
-
----
-
-## Настройки (файл `.env`)
-
-Файл `.env` лежит в папке FinTracker. Создаётся автоматически при первом запуске. Основные параметры:
-
-| Параметр | Зачем нужен | Пример |
-|----------|-------------|--------|
-| `DB_PASSWORD` | Пароль вашей локальной базы данных | Придумайте свой надёжный пароль |
-| `FRONTEND_PORT` | Порт сайта в браузере | `8080` |
-| `API_PORT` | Порт API (обычно менять не нужно) | `5009` |
-| `FINTRACKER_VERSION` | Версия программы из релиза | `v0.0.3` или `latest` |
-| `DEPLOY_MODE` | `local` — ПК, `server` — сервер с доменом | `local` |
-
-Шаблон: [docker/.env.example](docker/.env.example) (копируется в `.env` при первом запуске)
-
-**Публикация на сервере** (push в GitLab → runner → docker-host): [docs/deployment-server.md](docs/deployment-server.md)
-
----
-
-## Что внутри проекта (для любопытных)
-
-| Папка / файл | Назначение |
-|--------------|------------|
-| `start.bat`, `stop.bat` | Запуск и остановка одним щелчком |
-| `docker/` | Настройки Docker (обычно не трогать) |
-| `scripts/` | Скрипты запуска для PowerShell |
-| `FinTracker.Frontend` | Интерфейс (страницы в браузере) |
-| `FinTracker.Backend` | Серверная часть и логика |
-| `docs` | Документация |
-
-База данных **PostgreSQL** скачивается отдельно при первом запуске — она не «внутри» программы, а работает рядом в Docker.
-
----
-
-## Документация
-
-### Для пользователей
-
-- [Запуск с нуля (подробно)](docs/docker-for-beginners.md) — пошагово, без опыта программирования
-- [Релизы и версии](docs/releases.md) — как выбрать и обновить версию
-- [Справка по Docker](docs/docker.md) — если нужны команды вручную
-
-### Для разработчиков
-
-- [Запуск на сервере](docs/deployment-server.md) — Docker VM, GitLab CI, домен и HTTPS
-- [Синхронизация субрепозиториев](docs/sync-subrepos.md)
-- [Аналитика](docs/analitics) — описание модулей и требований
-
----
-
-## Команда
-
-- [Куратор](https://github.com/RefGnom)
-- [Backend-разработчик](https://github.com/trydov1k)
-- [Frontend-разработчик](https://github.com/Omnifisans)
-- [UX/UI-проектировщик](https://github.com/MATFIX-coder)
-- [Системный аналитик](https://github.com/Alexandr2807)
-- [DevSecOps-инженер](https://github.com/Alexey-Eremin-lalala)
+| Contributor | Role |
+| --- | --- |
+| [Dmitry Maksim](https://github.com/trydov1k) | Team lead, backend developer |
+| [Dmitry Aksenov](https://github.com/MATFIX-coder) | UI/UX designer |
+| [Alexey Eremin](https://github.com/Alexey-Eremin-lalala) | DevSecOps engineer |
+| [Alexander Zolotukhin](https://github.com/Alexandr2807) | Systems analyst |
+| [@Omnifisans](https://github.com/Omnifisans) | Frontend developer |
+| [@RefGnom](https://github.com/RefGnom) | Project mentor |

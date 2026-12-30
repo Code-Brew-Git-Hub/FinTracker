@@ -1,4 +1,4 @@
-﻿namespace FinTracker.Domain.Dtos.TransactionLinks;
+﻿namespace FinTracker.Domain.DTOs.TransactionLinks;
 
 public class AddTransactionToLinkDto
 {

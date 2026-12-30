@@ -21,23 +21,23 @@ public class ScopeServiceTests
     [Fact]
     public async Task CreateAsync_WhenNameIsUnique_CreatesScope()
     {
-        _scopeRepository.Setup(r => r.GetByNameAsync("Trip")).ReturnsAsync((Scope?)null);
+        _scopeRepository.Setup(r => r.GetByNameAsync("Trip", TestConstants.UserId)).ReturnsAsync((Scope?)null);
         _scopeRepository.Setup(r => r.AddAsync(It.IsAny<Scope>())).Returns(Task.CompletedTask);
         _scopeRepository.Setup(r => r.SaveChangesAsync()).Returns(Task.CompletedTask);
 
-        var result = await _sut.CreateAsync("Trip");
+        var result = await _sut.CreateAsync("Trip", TestConstants.UserId);
 
         Assert.Equal("Trip", result.Name);
-        _scopeRepository.Verify(r => r.AddAsync(It.Is<Scope>(s => s.Name == "Trip")), Times.Once);
+        _scopeRepository.Verify(r => r.AddAsync(It.Is<Scope>(s => s.Name == "Trip" && s.UserId == TestConstants.UserId)), Times.Once);
     }
 
     [Fact]
     public async Task CreateAsync_WhenScopeExists_ThrowsArgumentException()
     {
-        _scopeRepository.Setup(r => r.GetByNameAsync("Trip"))
-            .ReturnsAsync(new Scope { Id = Guid.NewGuid(), Name = "Trip" });
+        _scopeRepository.Setup(r => r.GetByNameAsync("Trip", TestConstants.UserId))
+            .ReturnsAsync(new Scope { Id = Guid.NewGuid(), Name = "Trip", UserId = TestConstants.UserId });
 
-        var ex = await Assert.ThrowsAsync<ArgumentException>(() => _sut.CreateAsync("Trip"));
+        var ex = await Assert.ThrowsAsync<ArgumentException>(() => _sut.CreateAsync("Trip", TestConstants.UserId));
 
         Assert.Contains("already exists", ex.Message);
     }
@@ -46,10 +46,10 @@ public class ScopeServiceTests
     public async Task GetByIdAsync_WhenExists_ReturnsDto()
     {
         var id = Guid.NewGuid();
-        _scopeRepository.Setup(r => r.GetByIdAsync(id))
-            .ReturnsAsync(new Scope { Id = id, Name = "Trip" });
+        _scopeRepository.Setup(r => r.GetByIdAsync(id, TestConstants.UserId))
+            .ReturnsAsync(new Scope { Id = id, Name = "Trip", UserId = TestConstants.UserId });
 
-        var result = await _sut.GetByIdAsync(id);
+        var result = await _sut.GetByIdAsync(id, TestConstants.UserId);
 
         Assert.Equal(id, result.Id);
         Assert.Equal("Trip", result.Name);
@@ -60,9 +60,9 @@ public class ScopeServiceTests
     {
         var scopeId = Guid.NewGuid();
         var categoryId = Guid.NewGuid();
-        _scopeRepository.Setup(r => r.GetByIdAsync(scopeId))
-            .ReturnsAsync(new Scope { Id = scopeId, Name = "Trip" });
-        _transactionRepository.Setup(r => r.GetByScopeIdAsync(scopeId))
+        _scopeRepository.Setup(r => r.GetByIdAsync(scopeId, TestConstants.UserId))
+            .ReturnsAsync(new Scope { Id = scopeId, Name = "Trip", UserId = TestConstants.UserId });
+        _transactionRepository.Setup(r => r.GetByScopeIdAsync(scopeId, TestConstants.UserId))
             .ReturnsAsync(
             [
                 new Transaction
@@ -72,11 +72,12 @@ public class ScopeServiceTests
                     Currency = "RUB",
                     CategoryId = categoryId,
                     ScopeId = scopeId,
+                    UserId = TestConstants.UserId,
                     TransactionTags = []
                 }
             ]);
 
-        var result = await _sut.GetTransactionsAsync(scopeId);
+        var result = await _sut.GetTransactionsAsync(scopeId, TestConstants.UserId);
 
         Assert.Single(result);
         Assert.Equal("Expense", result[0].Type);
@@ -86,12 +87,11 @@ public class ScopeServiceTests
     public async Task UpdateAsync_UpdatesName()
     {
         var id = Guid.NewGuid();
-        var scope = new Scope { Id = id, Name = "Old" };
-        _scopeRepository.Setup(r => r.GetByIdAsync(id)).ReturnsAsync(scope);
-        _scopeRepository.Setup(r => r.UpdateAsync(scope)).Returns(Task.CompletedTask);
+        var scope = new Scope { Id = id, Name = "Old", UserId = TestConstants.UserId };
+        _scopeRepository.Setup(r => r.GetByIdAsync(id, TestConstants.UserId)).ReturnsAsync(scope);
         _scopeRepository.Setup(r => r.SaveChangesAsync()).Returns(Task.CompletedTask);
 
-        var result = await _sut.UpdateAsync(id, "New");
+        var result = await _sut.UpdateAsync(id, "New", TestConstants.UserId);
 
         Assert.Equal("New", result.Name);
         Assert.Equal("New", scope.Name);

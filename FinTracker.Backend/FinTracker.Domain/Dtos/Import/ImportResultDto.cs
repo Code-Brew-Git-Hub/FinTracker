@@ -1,6 +1,6 @@
-﻿using FinTracker.Domain.Dtos.Transactions;
+﻿using FinTracker.Domain.DTOs.Transactions;
 
-namespace FinTracker.Domain.Dtos.Import;
+namespace FinTracker.Domain.DTOs.Import;
 
 public class ImportResultDto
 {

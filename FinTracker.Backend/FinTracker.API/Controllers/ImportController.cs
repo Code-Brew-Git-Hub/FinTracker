@@ -1,14 +1,18 @@
 ﻿using System.Text.Json;
 using FinTracker.Application.Abstractions.Services;
-using FinTracker.Domain.Dtos.Import;
-using FinTracker.Domain.Dtos.Universal;
+using FinTracker.Domain.DTOs.Import;
+using FinTracker.Domain.DTOs.Universal;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FinTracker.API.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/import")]
-public class ImportController(IImportService importService) : ControllerBase
+public class ImportController(
+    IImportService importService,
+    ICurrentUserService currentUserService) : ControllerBase
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -63,6 +67,7 @@ public class ImportController(IImportService importService) : ControllerBase
                 return BadRequest(ApiResponse<object>.Fail("В mapping должно быть указано поле columnMapping"));
         }
 
+        var userId = currentUserService.GetUserId();
         var results = new List<FileImportResultDto>();
 
         foreach (var file in files)
@@ -84,8 +89,8 @@ public class ImportController(IImportService importService) : ControllerBase
                 using var reader = new StreamReader(stream);
 
                 var result = parseOptions != null
-                    ? await importService.ImportAsync(reader, file.FileName, parseOptions)
-                    : await importService.ImportAsync(reader, file.FileName, presetId!.Value);
+                    ? await importService.ImportAsync(reader, file.FileName, parseOptions, userId)
+                    : await importService.ImportAsync(reader, file.FileName, presetId!.Value, userId);
 
                 results.Add(new FileImportResultDto
                 {

@@ -4,5 +4,5 @@ namespace FinTracker.Application.Abstractions.Repositories;
 
 public interface IScopeRepository : IRepository<Scope>
 {
-    Task<Scope?> GetByNameAsync(string name);
+    Task<Scope?> GetByNameAsync(string name, Guid userId);
 }

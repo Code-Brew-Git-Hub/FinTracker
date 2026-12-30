@@ -1,5 +1,5 @@
 using System.Text.Json;
-using FinTracker.Domain.Dtos.Import;
+using FinTracker.Domain.DTOs.Import;
 using FinTracker.Parser.Models;
 
 namespace FinTracker.Application;

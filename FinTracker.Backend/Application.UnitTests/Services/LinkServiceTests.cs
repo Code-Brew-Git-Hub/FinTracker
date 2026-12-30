@@ -1,6 +1,6 @@
 using FinTracker.Application.Abstractions.Repositories;
 using FinTracker.Application.Services;
-using FinTracker.Domain.Dtos.TransactionLinks;
+using FinTracker.Domain.DTOs.TransactionLinks;
 using FinTracker.Domain.Enums;
 using FinTracker.Domain.Models;
 using MapsterMapper;
@@ -29,7 +29,7 @@ public class LinkServiceTests
             TransactionIds = [Guid.NewGuid()]
         };
 
-        var ex = await Assert.ThrowsAsync<ArgumentException>(() => _sut.CreateAsync(dto));
+        var ex = await Assert.ThrowsAsync<ArgumentException>(() => _sut.CreateAsync(dto, TestConstants.UserId));
 
         Assert.Contains("минимум две", ex.Message);
     }
@@ -41,10 +41,10 @@ public class LinkServiceTests
         var tx2 = Guid.NewGuid();
         var categoryId = Guid.NewGuid();
 
-        _transactionRepository.Setup(r => r.GetByIdAsync(tx1))
-            .ReturnsAsync(new Transaction { Id = tx1, CategoryId = categoryId });
-        _transactionRepository.Setup(r => r.GetByIdAsync(tx2))
-            .ReturnsAsync(new Transaction { Id = tx2, CategoryId = categoryId });
+        _transactionRepository.Setup(r => r.GetByIdAsync(tx1, TestConstants.UserId, true))
+            .ReturnsAsync(new Transaction { Id = tx1, CategoryId = categoryId, UserId = TestConstants.UserId });
+        _transactionRepository.Setup(r => r.GetByIdAsync(tx2, TestConstants.UserId, true))
+            .ReturnsAsync(new Transaction { Id = tx2, CategoryId = categoryId, UserId = TestConstants.UserId });
         _linkRepository.Setup(r => r.AddAsync(It.IsAny<TransactionLink>())).Returns(Task.CompletedTask);
         _linkRepository.Setup(r => r.SaveChangesAsync()).Returns(Task.CompletedTask);
 
@@ -52,10 +52,11 @@ public class LinkServiceTests
         {
             Type = TransactionLinkType.Transfer,
             TransactionIds = [tx1, tx2]
-        });
+        }, TestConstants.UserId);
 
         Assert.Equal("Transfer", result.Type);
-        _linkRepository.Verify(r => r.AddAsync(It.Is<TransactionLink>(l => l.Entries.Count == 2)), Times.Once);
+        _linkRepository.Verify(r => r.AddAsync(It.Is<TransactionLink>(l =>
+            l.Entries.Count == 2 && l.UserId == TestConstants.UserId)), Times.Once);
     }
 
     [Fact]
@@ -67,6 +68,7 @@ public class LinkServiceTests
         {
             Id = linkId,
             Type = TransactionLinkType.Transfer,
+            UserId = TestConstants.UserId,
             Entries =
             [
                 new TransactionLinkEntry { TransactionLinkId = linkId, TransactionId = transactionId },
@@ -74,12 +76,12 @@ public class LinkServiceTests
             ]
         };
 
-        _linkRepository.Setup(r => r.GetByIdAsync(linkId)).ReturnsAsync(link);
-        _transactionRepository.Setup(r => r.GetByIdAsync(transactionId))
-            .ReturnsAsync(new Transaction { Id = transactionId, CategoryId = Guid.NewGuid() });
+        _linkRepository.Setup(r => r.GetByIdAsync(linkId, TestConstants.UserId)).ReturnsAsync(link);
+        _transactionRepository.Setup(r => r.GetByIdAsync(transactionId, TestConstants.UserId, true))
+            .ReturnsAsync(new Transaction { Id = transactionId, CategoryId = Guid.NewGuid(), UserId = TestConstants.UserId });
 
         var ex = await Assert.ThrowsAsync<ArgumentException>(() =>
-            _sut.AddTransactionAsync(linkId, transactionId));
+            _sut.AddTransactionAsync(linkId, transactionId, TestConstants.UserId));
 
         Assert.Contains("already in this link", ex.Message);
     }
@@ -94,6 +96,7 @@ public class LinkServiceTests
         {
             Id = linkId,
             Type = TransactionLinkType.Transfer,
+            UserId = TestConstants.UserId,
             Entries =
             [
                 new TransactionLinkEntry { TransactionLinkId = linkId, TransactionId = tx1 },
@@ -101,10 +104,10 @@ public class LinkServiceTests
             ]
         };
 
-        _linkRepository.Setup(r => r.GetByIdWithEntriesAsync(linkId)).ReturnsAsync(link);
+        _linkRepository.Setup(r => r.GetByIdWithEntriesAsync(linkId, TestConstants.UserId)).ReturnsAsync(link);
 
         var ex = await Assert.ThrowsAsync<ArgumentException>(() =>
-            _sut.RemoveTransactionAsync(linkId, tx1));
+            _sut.RemoveTransactionAsync(linkId, tx1, TestConstants.UserId));
 
         Assert.Contains("минимум две", ex.Message);
     }
@@ -120,6 +123,7 @@ public class LinkServiceTests
         {
             Id = linkId,
             Type = TransactionLinkType.Transfer,
+            UserId = TestConstants.UserId,
             Entries =
             [
                 new TransactionLinkEntry { TransactionLinkId = linkId, TransactionId = tx1 },
@@ -128,11 +132,10 @@ public class LinkServiceTests
             ]
         };
 
-        _linkRepository.Setup(r => r.GetByIdWithEntriesAsync(linkId)).ReturnsAsync(link);
-        _linkRepository.Setup(r => r.UpdateAsync(link)).Returns(Task.CompletedTask);
+        _linkRepository.Setup(r => r.GetByIdWithEntriesAsync(linkId, TestConstants.UserId)).ReturnsAsync(link);
         _linkRepository.Setup(r => r.SaveChangesAsync()).Returns(Task.CompletedTask);
 
-        await _sut.RemoveTransactionAsync(linkId, tx1);
+        await _sut.RemoveTransactionAsync(linkId, tx1, TestConstants.UserId);
 
         Assert.Equal(2, link.Entries.Count);
         Assert.DoesNotContain(link.Entries, e => e.TransactionId == tx1);

@@ -1,8 +1,8 @@
-﻿using FinTracker.Domain.Dtos.Categories;
-using FinTracker.Domain.Dtos.Scopes;
-using FinTracker.Domain.Dtos.Tags;
+﻿using FinTracker.Domain.DTOs.Categories;
+using FinTracker.Domain.DTOs.Scopes;
+using FinTracker.Domain.DTOs.Tags;
 
-namespace FinTracker.Domain.Dtos.Transactions;
+namespace FinTracker.Domain.DTOs.Transactions;
 
 public class TransactionDto
 {

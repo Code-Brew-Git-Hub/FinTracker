@@ -1,22 +1,23 @@
-const navLinks = document.querySelectorAll(".nav a");
 const uploadButtons = document.querySelectorAll(".open-upload");
-const transactionsButton = document.querySelector(".go-transactions");
-
-navLinks.forEach(link => {
-    link.addEventListener("click", () => {
-        navLinks.forEach(el => el.classList.remove("active"));
-        link.classList.add("active");
-    });
-});
 
 uploadButtons.forEach(button => {
     button.addEventListener("click", () => {
-        window.location.href = "html/upload.html";
+        window.location.href = "/html/upload.html";
     });
 });
 
-if (transactionsButton) {
-    transactionsButton.addEventListener("click", () => {
-        window.location.href = "html/transactions.html";
+async function showAccountAction() {
+    const profile = document.querySelector('a[href="html/login.html"]');
+    if (!profile) return;
+    const response = await fetch("/api/User/me");
+    if (!response.ok) return;
+    profile.textContent = "Выйти";
+    profile.setAttribute("aria-label", "Выйти");
+    profile.addEventListener("click", async event => {
+        event.preventDefault();
+        const result = await fetch("/api/User/logout", { method: "POST" });
+        if (result.ok || result.status === 401) window.location.assign(profile.href);
+        else alert("Не удалось выйти. Попробуйте ещё раз.");
     });
 }
+showAccountAction().catch(() => console.warn("Не удалось проверить сеанс."));

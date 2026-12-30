@@ -1,5 +1,5 @@
 ﻿using FinTracker.Application.Abstractions.Repositories;
-using FinTracker.Domain.Dtos.Analytics;
+using FinTracker.Domain.DTOs.Analytics;
 using FinTracker.Domain.Enums;
 using FinTracker.Domain.Models;
 using Microsoft.EntityFrameworkCore;
@@ -8,14 +8,14 @@ namespace FinTracker.Data.Repositories;
 
 public class AnalyticsRepository(AppDbContext context) : IAnalyticsRepository
 {
-    public async Task<List<Transaction>> GetFilteredAsync(AnalyticsFilterDto filter)
+    public async Task<List<Transaction>> GetFilteredAsync(AnalyticsFilterDto filter, Guid userId)
     {
         var query = context.Transactions
             .Include(t => t.TransactionTags).ThenInclude(tt => tt.Tag)
             .Include(t => t.Category)
             .Include(t => t.Scope)
             .Include(t => t.LinkEntries).ThenInclude(le => le.TransactionLink)
-            .Where(t => !t.IsDeleted)
+            .Where(t => t.UserId == userId && !t.IsDeleted)
             .AsQueryable();
 
         if (filter.DateFrom != null)

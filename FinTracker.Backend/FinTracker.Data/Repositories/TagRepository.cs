@@ -1,5 +1,4 @@
-﻿
-using FinTracker.Application.Abstractions.Repositories;
+﻿using FinTracker.Application.Abstractions.Repositories;
 using FinTracker.Domain.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,34 +8,31 @@ public class TagRepository(AppDbContext context) : ITagRepository
 {
     public async Task AddAsync(Tag entity)
     {
-        await context.Tags
-            .AddAsync(entity);
+        await context.Tags.AddAsync(entity);
     }
 
-    public async Task DeleteAsync(Guid id)
+    public void Delete(Tag entity)
     {
-        var tag = await GetByIdAsync(id);
-        if (tag != null)
-            context.Tags
-                .Remove(tag);
+        context.Tags.Remove(entity);
     }
 
-    public async Task<List<Tag>> GetAllAsync()
+    public async Task<List<Tag>> GetAllAsync(Guid userId)
     {
         return await context.Tags
+            .Where(t => t.UserId == userId)
             .ToListAsync();
     }
 
-    public async Task<Tag?> GetByIdAsync(Guid id)
+    public async Task<Tag?> GetByIdAsync(Guid id, Guid userId)
     {
         return await context.Tags
-            .FindAsync(id);
+            .FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId);
     }
 
-    public async Task<List<Tag>> GetByNamesAsync(List<string> names)
+    public async Task<List<Tag>> GetByNamesAsync(List<string> names, Guid userId)
     {
         return await context.Tags
-            .Where(tg => names.Contains(tg.Name))
+            .Where(t => t.UserId == userId && names.Contains(t.Name))
             .ToListAsync();
     }
 
@@ -45,7 +41,7 @@ public class TagRepository(AppDbContext context) : ITagRepository
         await context.SaveChangesAsync();
     }
 
-    public async Task UpdateAsync(Tag entity)
+    public void Update(Tag entity)
     {
         context.Tags.Update(entity);
     }

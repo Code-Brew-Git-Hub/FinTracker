@@ -1,9 +1,10 @@
-﻿using FinTracker.Domain.Dtos.Categories;
-using FinTracker.Domain.Dtos.Positions;
-using FinTracker.Domain.Dtos.Scopes;
-using FinTracker.Domain.Dtos.Tags;
-using FinTracker.Domain.Dtos.TransactionLinks;
-using FinTracker.Domain.Dtos.Transactions;
+﻿using FinTracker.Domain.DTOs.Categories;
+using FinTracker.Domain.DTOs.Positions;
+using FinTracker.Domain.DTOs.Scopes;
+using FinTracker.Domain.DTOs.Tags;
+using FinTracker.Domain.DTOs.TransactionLinks;
+using FinTracker.Domain.DTOs.Transactions;
+using FinTracker.Domain.DTOs.User;
 using FinTracker.Domain.Models;
 using Mapster;
 
@@ -47,5 +48,11 @@ public static class MappingConfig
                  src => src.Type.ToString())
             .Map(dest => dest.Transactions,
                  src => src.Entries.Select(e => e.Transaction).Adapt<List<TransactionDto>>());
+
+        // User
+        TypeAdapterConfig<User, UserDto>.NewConfig()
+            .Map(dest => dest.UserId, src => src.UserId)
+            .Map(dest => dest.UserName, src => src.UserName)
+            .Map(dest => dest.Email, src => src.Email);
     }
 }

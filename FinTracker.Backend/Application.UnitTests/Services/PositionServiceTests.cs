@@ -1,6 +1,6 @@
 using FinTracker.Application.Abstractions.Repositories;
 using FinTracker.Application.Services;
-using FinTracker.Domain.Dtos.Positions;
+using FinTracker.Domain.DTOs.Positions;
 using FinTracker.Domain.Models;
 using MapsterMapper;
 using Moq;
@@ -25,12 +25,12 @@ public class PositionServiceTests
         var transactionId = Guid.NewGuid();
         var dto = new CreatePositionDto { Name = "Bread", Amount = 50 };
 
-        _transactionRepository.Setup(r => r.GetByIdAsync(transactionId))
-            .ReturnsAsync(new Transaction { Id = transactionId, CategoryId = Guid.NewGuid() });
+        _transactionRepository.Setup(r => r.GetByIdAsync(transactionId, TestConstants.UserId, true))
+            .ReturnsAsync(new Transaction { Id = transactionId, CategoryId = Guid.NewGuid(), UserId = TestConstants.UserId });
         _positionRepository.Setup(r => r.AddAsync(It.IsAny<Position>())).Returns(Task.CompletedTask);
         _positionRepository.Setup(r => r.SaveChangesAsync()).Returns(Task.CompletedTask);
 
-        var result = await _sut.CreateAsync(transactionId, dto);
+        var result = await _sut.CreateAsync(transactionId, dto, TestConstants.UserId);
 
         Assert.Equal("Bread", result.Name);
         Assert.Equal(50, result.Amount);
@@ -43,7 +43,9 @@ public class PositionServiceTests
     {
         var transactionId = Guid.NewGuid();
         var itemId = Guid.NewGuid();
-        _positionRepository.Setup(r => r.GetByIdAsync(itemId))
+        _transactionRepository.Setup(r => r.GetByIdAsync(transactionId, TestConstants.UserId, true))
+            .ReturnsAsync(new Transaction { Id = transactionId, CategoryId = Guid.NewGuid(), UserId = TestConstants.UserId });
+        _positionRepository.Setup(r => r.GetByIdAsync(itemId, TestConstants.UserId))
             .ReturnsAsync(new Position
             {
                 Id = itemId,
@@ -53,7 +55,7 @@ public class PositionServiceTests
             });
 
         var ex = await Assert.ThrowsAsync<ArgumentException>(() =>
-            _sut.DeleteAsync(transactionId, itemId));
+            _sut.DeleteAsync(transactionId, itemId, TestConstants.UserId));
 
         Assert.Contains("does not belong", ex.Message);
     }
@@ -63,35 +65,36 @@ public class PositionServiceTests
     {
         var transactionId = Guid.NewGuid();
         var itemId = Guid.NewGuid();
-        _positionRepository.Setup(r => r.GetByIdAsync(itemId))
-            .ReturnsAsync(new Position
-            {
-                Id = itemId,
-                TransactionId = transactionId,
-                Name = "Bread",
-                Amount = 50
-            });
-        _positionRepository.Setup(r => r.DeleteAsync(itemId)).Returns(Task.CompletedTask);
+        _transactionRepository.Setup(r => r.GetByIdAsync(transactionId, TestConstants.UserId, true))
+            .ReturnsAsync(new Transaction { Id = transactionId, CategoryId = Guid.NewGuid(), UserId = TestConstants.UserId });
+        var position = new Position
+        {
+            Id = itemId,
+            TransactionId = transactionId,
+            Name = "Bread",
+            Amount = 50
+        };
+        _positionRepository.Setup(r => r.GetByIdAsync(itemId, TestConstants.UserId)).ReturnsAsync(position);
         _positionRepository.Setup(r => r.SaveChangesAsync()).Returns(Task.CompletedTask);
 
-        await _sut.DeleteAsync(transactionId, itemId);
+        await _sut.DeleteAsync(transactionId, itemId, TestConstants.UserId);
 
-        _positionRepository.Verify(r => r.DeleteAsync(itemId), Times.Once);
+        _positionRepository.Verify(r => r.Delete(position), Times.Once);
     }
 
     [Fact]
     public async Task GetAllAsync_ReturnsPositions()
     {
         var transactionId = Guid.NewGuid();
-        _transactionRepository.Setup(r => r.GetByIdAsync(transactionId))
-            .ReturnsAsync(new Transaction { Id = transactionId, CategoryId = Guid.NewGuid() });
+        _transactionRepository.Setup(r => r.GetByIdAsync(transactionId, TestConstants.UserId, true))
+            .ReturnsAsync(new Transaction { Id = transactionId, CategoryId = Guid.NewGuid(), UserId = TestConstants.UserId });
         _positionRepository.Setup(r => r.GetAllByTransactionIdAsync(transactionId))
             .ReturnsAsync(
             [
                 new Position { Id = Guid.NewGuid(), TransactionId = transactionId, Name = "Bread", Amount = 50 }
             ]);
 
-        var result = await _sut.GetAllAsync(transactionId);
+        var result = await _sut.GetAllAsync(transactionId, TestConstants.UserId);
 
         Assert.Single(result);
         Assert.Equal("Bread", result[0].Name);
@@ -111,10 +114,9 @@ public class PositionServiceTests
             Amount = 50
         };
 
-        _transactionRepository.Setup(r => r.GetByIdAsync(transactionId))
-            .ReturnsAsync(new Transaction { Id = transactionId, CategoryId = Guid.NewGuid() });
-        _positionRepository.Setup(r => r.GetByIdAsync(itemId)).ReturnsAsync(item);
-        _positionRepository.Setup(r => r.UpdateAsync(item)).Returns(Task.CompletedTask);
+        _transactionRepository.Setup(r => r.GetByIdAsync(transactionId, TestConstants.UserId, true))
+            .ReturnsAsync(new Transaction { Id = transactionId, CategoryId = Guid.NewGuid(), UserId = TestConstants.UserId });
+        _positionRepository.Setup(r => r.GetByIdAsync(itemId, TestConstants.UserId)).ReturnsAsync(item);
         _positionRepository.Setup(r => r.SaveChangesAsync()).Returns(Task.CompletedTask);
 
         var result = await _sut.UpdateAsync(transactionId, itemId, new UpdatePositionDto
@@ -122,7 +124,7 @@ public class PositionServiceTests
             Name = "Milk",
             Amount = 80,
             CategoryId = categoryId
-        });
+        }, TestConstants.UserId);
 
         Assert.Equal("Milk", result.Name);
         Assert.Equal(80, result.Amount);

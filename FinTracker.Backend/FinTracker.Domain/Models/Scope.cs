@@ -13,6 +13,10 @@ public class Scope
     /// Название группы
     /// </summary>
     public string Name { get; set; }
+    /// <summary>
+    /// Id пользователя-владельца
+    /// </summary>
+    public Guid UserId { get; set; }
     //public string? Description { get; set; }
 
     /// <summary>

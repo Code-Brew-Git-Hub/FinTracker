@@ -6,6 +6,7 @@ COPY FinTracker.API/ FinTracker.API/
 COPY FinTracker.Application/ FinTracker.Application/
 COPY FinTracker.Data/ FinTracker.Data/
 COPY FinTracker.Domain/ FinTracker.Domain/
+COPY FinTracker.Infrastructure/ FinTracker.Infrastructure/
 COPY FinTracker.Parser/ FinTracker.Parser/
 
 RUN dotnet publish FinTracker.API/FinTracker.API.csproj -c Release -o /app/publish

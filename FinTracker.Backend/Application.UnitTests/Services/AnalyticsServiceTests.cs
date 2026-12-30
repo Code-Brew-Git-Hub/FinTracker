@@ -1,6 +1,6 @@
 using FinTracker.Application.Abstractions.Repositories;
 using FinTracker.Application.Services;
-using FinTracker.Domain.Dtos.Analytics;
+using FinTracker.Domain.DTOs.Analytics;
 using FinTracker.Domain.Enums;
 using FinTracker.Domain.Models;
 using Moq;
@@ -23,7 +23,7 @@ public class AnalyticsServiceTests
         var food = new Category { Id = Guid.NewGuid(), Name = "Food" };
         var salary = new Category { Id = Guid.NewGuid(), Name = "Salary" };
 
-        _repository.Setup(r => r.GetFilteredAsync(It.IsAny<AnalyticsFilterDto>()))
+        _repository.Setup(r => r.GetFilteredAsync(It.IsAny<AnalyticsFilterDto>(), TestConstants.UserId))
             .ReturnsAsync(
             [
                 new Transaction
@@ -55,7 +55,7 @@ public class AnalyticsServiceTests
                 }
             ]);
 
-        var result = await _sut.GetSummaryAsync(new AnalyticsFilterDto());
+        var result = await _sut.GetSummaryAsync(new AnalyticsFilterDto(), TestConstants.UserId);
 
         Assert.Equal(1000, result.TotalIncome);
         Assert.Equal(500, result.TotalExpense);
@@ -68,7 +68,7 @@ public class AnalyticsServiceTests
         var food = new Category { Id = Guid.NewGuid(), Name = "Food" };
         var transport = new Category { Id = Guid.NewGuid(), Name = "Transport" };
 
-        _repository.Setup(r => r.GetFilteredAsync(It.IsAny<AnalyticsFilterDto>()))
+        _repository.Setup(r => r.GetFilteredAsync(It.IsAny<AnalyticsFilterDto>(), TestConstants.UserId))
             .ReturnsAsync(
             [
                 new Transaction
@@ -91,7 +91,7 @@ public class AnalyticsServiceTests
                 }
             ]);
 
-        var result = await _sut.GetByCategoryAsync(new AnalyticsFilterDto());
+        var result = await _sut.GetByCategoryAsync(new AnalyticsFilterDto(), TestConstants.UserId);
 
         var foodStat = result.First(x => x.Category.Name == "Food");
         var transportStat = result.First(x => x.Category.Name == "Transport");
@@ -109,7 +109,7 @@ public class AnalyticsServiceTests
         var day1 = new DateTime(2025, 6, 1, 12, 0, 0, DateTimeKind.Utc);
         var day2 = new DateTime(2025, 6, 2, 12, 0, 0, DateTimeKind.Utc);
 
-        _repository.Setup(r => r.GetFilteredAsync(It.IsAny<AnalyticsFilterDto>()))
+        _repository.Setup(r => r.GetFilteredAsync(It.IsAny<AnalyticsFilterDto>(), TestConstants.UserId))
             .ReturnsAsync(
             [
                 new Transaction
@@ -144,7 +144,7 @@ public class AnalyticsServiceTests
                 }
             ]);
 
-        var result = await _sut.GetByTimeAsync(new AnalyticsFilterDto(), TimeGrouping.Day);
+        var result = await _sut.GetByTimeAsync(new AnalyticsFilterDto(), TimeGrouping.Day, TestConstants.UserId);
 
         Assert.Equal(2, result.Count);
         Assert.Equal("2025-06-01", result[0].Period);
@@ -160,7 +160,7 @@ public class AnalyticsServiceTests
         var tag = new Tag { Id = Guid.NewGuid(), Name = "work" };
         var category = new Category { Id = Guid.NewGuid(), Name = "Food" };
 
-        _repository.Setup(r => r.GetFilteredAsync(It.IsAny<AnalyticsFilterDto>()))
+        _repository.Setup(r => r.GetFilteredAsync(It.IsAny<AnalyticsFilterDto>(), TestConstants.UserId))
             .ReturnsAsync(
             [
                 new Transaction
@@ -189,7 +189,7 @@ public class AnalyticsServiceTests
                 }
             ]);
 
-        var result = await _sut.GetByTagAsync(new AnalyticsFilterDto());
+        var result = await _sut.GetByTagAsync(new AnalyticsFilterDto(), TestConstants.UserId);
 
         Assert.Single(result);
         Assert.Equal("work", result[0].Tag.Name);

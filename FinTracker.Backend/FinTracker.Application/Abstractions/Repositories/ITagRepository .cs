@@ -4,5 +4,5 @@ namespace FinTracker.Application.Abstractions.Repositories;
 
 public interface ITagRepository : IRepository<Tag>
 {
-    Task<List<Tag>> GetByNamesAsync(List<string> names);
+    Task<List<Tag>> GetByNamesAsync(List<string> names, Guid userId);
 }

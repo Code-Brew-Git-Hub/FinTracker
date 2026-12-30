@@ -1,5 +1,5 @@
 ﻿
-namespace FinTracker.Domain.Dtos.Categories;
+namespace FinTracker.Domain.DTOs.Categories;
 
 public class CategoryDto
 {

@@ -1,4 +1,4 @@
-﻿namespace FinTracker.Domain.Dtos.Universal;
+﻿namespace FinTracker.Domain.DTOs.Universal;
 
 public class PagedResponse<T>
 {

@@ -43,6 +43,8 @@ public static class DataExtensions
         serviceCollection.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
         serviceCollection.AddScoped<IImportPresetRepository, ImportPresetRepository>();
 
+        serviceCollection.AddScoped<IUserRepository, UserRepository>();
+
         return serviceCollection;
     }
 

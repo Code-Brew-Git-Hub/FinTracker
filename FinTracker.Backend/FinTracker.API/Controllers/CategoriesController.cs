@@ -1,18 +1,23 @@
 ﻿using FinTracker.Application.Abstractions.Services;
-using FinTracker.Domain.Dtos.Categories;
-using FinTracker.Domain.Dtos.Universal;
+using FinTracker.Domain.DTOs.Categories;
+using FinTracker.Domain.DTOs.Universal;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FinTracker.API.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/categories")]
-public class CategoriesController(ICategoryService categoryService) : ControllerBase
+public class CategoriesController(
+    ICategoryService categoryService,
+    ICurrentUserService currentUserService) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<ApiResponse<List<CategoryDto>>>> GetAll()
     {
-        var categories = await categoryService.GetAllAsync();
+        var userId = currentUserService.GetUserId();
+        var categories = await categoryService.GetAllAsync(userId);
 
         return Ok(ApiResponse.Ok(categories));
     }
@@ -20,7 +25,8 @@ public class CategoriesController(ICategoryService categoryService) : Controller
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<ApiResponse<CategoryDto>>> GetById([FromRoute] Guid id)
     {
-        var category = await categoryService.GetByIdAsync(id);
+        var userId = currentUserService.GetUserId();
+        var category = await categoryService.GetByIdAsync(id, userId);
 
         return Ok(ApiResponse.Ok(category));
     }
@@ -28,7 +34,8 @@ public class CategoriesController(ICategoryService categoryService) : Controller
     [HttpPost]
     public async Task<ActionResult<ApiResponse<CategoryDto>>> Create([FromBody] CreateCategoryDto dto)
     {
-        var createdCategory = await categoryService.CreateAsync(dto.Name);
+        var userId = currentUserService.GetUserId();
+        var createdCategory = await categoryService.CreateAsync(dto.Name, userId);
 
         return Ok(ApiResponse.Ok(createdCategory));
     }
@@ -36,8 +43,8 @@ public class CategoriesController(ICategoryService categoryService) : Controller
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<ApiResponse<CategoryDto>>> Update([FromRoute] Guid id, [FromBody] UpdateCategoryDto dto)
     {
-
-        var updatedCategory = await categoryService.UpdateAsync(id, dto.Name);
+        var userId = currentUserService.GetUserId();
+        var updatedCategory = await categoryService.UpdateAsync(id, dto.Name, userId);
 
         return Ok(ApiResponse.Ok(updatedCategory));
     }
@@ -45,7 +52,8 @@ public class CategoriesController(ICategoryService categoryService) : Controller
     [HttpDelete("{id:guid}")]
     public async Task<ActionResult> Delete([FromRoute] Guid id)
     {
-        await categoryService.DeleteAsync(id);
+        var userId = currentUserService.GetUserId();
+        await categoryService.DeleteAsync(id, userId);
         return NoContent();
     }
 }

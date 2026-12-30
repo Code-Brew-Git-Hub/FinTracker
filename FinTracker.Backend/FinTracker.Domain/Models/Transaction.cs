@@ -49,6 +49,10 @@ public class Transaction
     /// Id группы
     /// </summary>
     public Guid? ScopeId { get; set; }
+    /// <summary>
+    /// Id пользователя-владельца
+    /// </summary>
+    public Guid UserId { get; set; }
 
     // Navigation
 

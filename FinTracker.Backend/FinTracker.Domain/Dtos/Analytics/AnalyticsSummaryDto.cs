@@ -1,4 +1,4 @@
-﻿namespace FinTracker.Domain.Dtos.Analytics;
+﻿namespace FinTracker.Domain.DTOs.Analytics;
 
 public class AnalyticsSummaryDto
 {
